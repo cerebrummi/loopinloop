@@ -1,0 +1,25 @@
+LILA | 26.0.1+8-34 | Windows 11 | 10 x 100000000 | 644744 Paare | Filter 9699690 | wiederverwendet
+Raeder: 10 Aufgaben. Threads: 20 Teilaufgaben.
+Raeder 9699690/210 Tabelle 1 | 8 Threads Median 5579.58105 ms
+Raeder 9699690/2310 Tabelle 1 | 8 Threads Median 5312.1728 ms
+Raeder 9699690/30 Tabelle 1 | 8 Threads Median 5441.09505 ms
+Raeder 9699690/30030 Tabelle 1 | 8 Threads Median 5630.2522 ms
+Raeder 9699690/510510 Tabelle 1 | 8 Threads Median 5559.51885 ms
+Raeder 9699690/9699690 Tabelle 1 | 8 Threads Median 7279.9771 ms
+Raeder 9699690/210 Tabelle 6 | 8 Threads Median 5286.43995 ms
+Raeder 9699690/2310 Tabelle 6 | 8 Threads Median 5473.6992 ms
+Raeder 9699690/30 Tabelle 6 | 8 Threads Median 6003.0219 ms
+Raeder 9699690/30030 Tabelle 6 | 8 Threads Median 5592.99115 ms
+Raeder 9699690/510510 Tabelle 6 | 8 Threads Median 5635.67075 ms
+Raeder 9699690/9699690 Tabelle 6 | 8 Threads Median 5960.02 ms
+Raeder 9699690/210 Tabelle 30 | 8 Threads Median 5490.44185 ms
+Raeder 9699690/2310 Tabelle 30 | 8 Threads Median 5697.0924 ms
+Raeder 9699690/30 Tabelle 30 | 8 Threads Median 5823.3342 ms
+Raeder 9699690/30030 Tabelle 30 | 8 Threads Median 5849.23695 ms
+Raeder 9699690/510510 Tabelle 30 | 8 Threads Median 5922.4984 ms
+Raeder 9699690/9699690 Tabelle 30 | 8 Threads Median 6181.658 ms
+Raeder 9699690/6 Tabelle ohne | 8 Threads Median 5133.18605 ms
+Raeder Sieger: 9699690/6 Tabelle ohne | 8 Threads
+Threads 9699690/6 Tabelle ohne | 8 Threads Median 7625.8591 ms
+Threads 9699690/6 Tabelle ohne | 16 Threads Median 5855.0422 ms
+Threads Sieger: 9699690/6 Tabelle ohne | 16 Threads

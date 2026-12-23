@@ -1,0 +1,21 @@
+LILA Radvergleich | 26.0.1+8-34 | Windows 11 | 8 Threads | 10 x 100000000 Zahlen | 644744 Paare je Durchlauf
+2310er Filter | 259740328 Bytes | Pruefung 76 ms
+30030er Filter | 239760748 Bytes | Aufbau + Pruefung 16186 ms
+510510er Filter | 225665308 Bytes | Aufbau + Pruefung 16138 ms
+9699690er Filter | 213788188 Bytes | Aufbau + Pruefung 17467 ms
+2310/2310 Median 5543.677 ms
+2310/30030 Median 5574.927 ms
+2310/510510 Median 5683.025 ms
+2310/9699690 Median 6960.301 ms
+30030/2310 Median 5338.832 ms
+30030/30030 Median 5400.492 ms
+30030/510510 Median 5567.224 ms
+30030/9699690 Median 6772.846 ms
+510510/2310 Median 5283.392 ms
+510510/30030 Median 5365.349 ms
+510510/510510 Median 5502.301 ms
+510510/9699690 Median 6691.920 ms
+9699690/2310 Median 5216.017 ms
+9699690/30030 Median 5275.831 ms
+9699690/510510 Median 5453.325 ms
+9699690/9699690 Median 6871.674 ms

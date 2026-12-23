@@ -1,0 +1,9 @@
+Java 26.0.1+8-34 | Windows 11
+19# Vorbereitung 458.4009 ms
+PrimeGap neu 455830212 Bytes, Vorbereitung 8316.2653 ms
+Vergleich mit 8 Threads, ohne CSV-Export
+19# Median 4799.99315 ms
+LilaPrimeGap Median 3924.91215 ms
+Sieger LilaPrimeGap | 16 Fenster mit 16 Threads inklusive ZIP-Export
+16 x 1000000000 Zahlen | 10359849 Paare | 43.3695602 s
+16 x 10000000000 Zahlen | 103586443 Paare | 442.2316733 s

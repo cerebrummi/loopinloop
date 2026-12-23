@@ -1,0 +1,21 @@
+BLOX | 26.0.1+8-34 | Windows 11 | 8 Threads | Paarrad 6 | 10 x 100000000 Zahlen | 644744 Paare
+19# 213788188 Bytes, Vorbereitung 450 ms
+9699690 Kontrolle | Tabelle 0 ms | Median 4920.0422 ms
+223092870 204485284 Bytes, Aufbau + Pruefung 9743 ms
+LilaShort Zusatzdaten: 72990720 Bytes
+223092870 LilaShort | Tabelle 93 ms | Median 9978.2666 ms
+LilaByte Zusatzdaten: 36495360 Bytes
+223092870 LilaByte | Tabelle 93 ms | Median 10980.4129 ms
+LilaGap Zusatzdaten: 18354940 Bytes
+223092870 LilaGap | Tabelle 130 ms | Median 12712.74995 ms
+LilaFold Zusatzdaten: 0 Bytes
+223092870 LilaFold | Tabelle 0 ms | Median 15149.08795 ms
+6469693230 197434069 Bytes, Aufbau + Pruefung 10483 ms
+LilaShort Zusatzdaten: 2043740160 Bytes
+6469693230 LilaShort | Tabelle 3764 ms | Median 11291.53575 ms
+LilaByte Zusatzdaten: 1021870080 Bytes
+6469693230 LilaByte | Tabelle 3862 ms | Median 11632.6529 ms
+LilaGap Zusatzdaten: 513964418 Bytes
+6469693230 LilaGap | Tabelle 4272 ms | Median 12484.9512 ms
+LilaFold Zusatzdaten: 0 Bytes
+6469693230 LilaFold | Tabelle 0 ms | Median 17154.2263 ms

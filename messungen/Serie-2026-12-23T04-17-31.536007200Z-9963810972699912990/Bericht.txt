@@ -1,0 +1,9 @@
+LILA - getrennte Stichproben bis 100000000000000000000
+Java 26.0.1+8-34 | Windows 11 | 8 Threads
+Filter bis 10000000000 | 455052511 Primzahlen | neu erstellt und geprüft | 15261 ms
+Zeiten je Stufe inkl. lokaler Paardateien, ohne Filteraufbau und ZIP.
+Fenster verschiedener Breiten überlappen sich. Summen nicht addieren.
+10 x 100000 Zahlen | 607 Paare | 4016 ms
+10 x 1000000 Zahlen | 6245 Paare | 3834 ms
+10 x 10000000 Zahlen | 64554 Paare | 4154 ms
+10 x 100000000 Zahlen | 644744 Paare | 5423 ms
