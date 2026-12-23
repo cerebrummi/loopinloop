@@ -110,7 +110,7 @@ public class Siebvergleich {
     static void start(String[] args) throws Exception {
         String profil=args.length==0?"standard":args[0];
         int max=args.length>1?Integer.parseInt(args[1]):4;
-        if(max<1||max>8||args.length>3) throw new IllegalArgumentException("Erlaubt sind 1 bis 8 Threads.");
+        if(max<1||max>16||args.length>3) throw new IllegalArgumentException("Erlaubt sind 1 bis 16 Threads.");
         String version="ohne";
         if(args.length==3) {
             nativ=Path.of(args[2]).toRealPath();

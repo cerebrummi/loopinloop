@@ -8,7 +8,7 @@
 4. Zum Unterbrechen **PAUSE.cmd** doppelklicken. Die Bestätigung im Testfenster abwarten. Die laufende Einzelmessung wird verworfen. Abgeschlossene Punkte bleiben gespeichert. Zum Fortsetzen **TEST.cmd** mit derselben Auswahl starten. Das funktioniert auch nach einem Neustart. Ein zweiter Test wird durch eine Dateisperre verhindert.
 5. In `messungen/probe-4t-4programme` stehen **vergleich.csv** (Median, Minimum und Maximum), **messwerte.csv** (Einzelzeiten) und **system.txt** (Java, Betriebssystem, logische Prozessoren, Profil und Version). CSV-Trennzeichen ist Semikolon, Dezimalzeichen der Punkt. Zum Auswerten eine Kopie öffnen, damit Excel nicht das Schreiben blockiert.
 
-Das Skript fordert niedrige Windows-Prozesspriorität an. Die Auswahl begrenzt die Rechenthreads. JVM und Betriebssystem können weitere Hilfsthreads benutzen. Pro Java-Prozess sind 128 MiB Heap eingestellt. Es gibt keine Änderung der Energieoptionen, keine Autostart-Aufgabe und keinen Upload. Bei störender Last pausieren und auf 2 Threads wechseln. Das ergibt eine eigene Messreihe.
+Das Skript fordert niedrige Windows-Prozesspriorität an. Die Auswahl begrenzt die Rechenthreads. JVM und Betriebssystem können weitere Hilfsthreads benutzen. Pro Java-Prozess sind 128 MiB Heap eingestellt. Es gibt keine Änderung der Energieoptionen, keine Autostart-Aufgabe und keinen Upload. Mit der Taste S können bis zu 16 Rechenthreads angefordert werden. Bei störender Last pausieren und auf 2 Threads wechseln. Das ergibt eine eigene Messreihe.
 
 ### Programme und Download
 

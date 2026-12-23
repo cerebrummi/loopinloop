@@ -60,6 +60,8 @@ public final class FensterLabor {
         filter=Arrays.copyOf(liste,k);
     }
 
+    int[] filterKopie() { return filter.clone(); }
+
     public byte[] fenster(long adresse, int laenge) {
         if (laenge<1 || laenge>BLOCK) throw new IllegalArgumentException("Fenster 1 bis "+BLOCK);
         byte[] b=new byte[laenge];

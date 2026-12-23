@@ -1,6 +1,8 @@
 # LILA – The Loop-in-Loop Automaton
 
-**Geschwindigkeit vergleichen.** Unter Windows mit JDK 21 den entpackten Ordner öffnen und [TEST.cmd](TEST.cmd) starten. [Anleitung, Pausieren und Messmethode](benchmark/README.md)
+**Primzwillinge zählen.** Unter Windows [ZWILLINGE.cmd](ZWILLINGE.cmd) öffnen. [Anleitung und geprüfte Ergebnisse](benchmark/ZWILLINGE.md)
+
+**Geschwindigkeit einzelner Primzahlen vergleichen.** Unter Windows mit JDK 21 den entpackten Ordner öffnen und [TEST.cmd](TEST.cmd) starten. [Anleitung, Pausieren und Messmethode](benchmark/README.md)
 
 Wie lässt sich ein 60 Stellen langer Ausschnitt aus einem Band lesen, dessen Periode 39 Dezimalstellen hat? LILA speichert die Anweisungen zur Erzeugung des Bandes und entfaltet das gewünschte Fenster. Die beiden Java-Experimente beruhen auf Birke Heerens Primzahlautomaten. Die Implementierung und die Tests entstanden in Zusammenarbeit mit ChatGPT.
 

@@ -66,7 +66,7 @@ final class Vergleichssiebe {
         String art=args[0];
         long bis=Long.parseLong(args[1]);
         int threads=Integer.parseInt(args[2]);
-        if(bis<2||bis>1_000_000_000_000L||threads<1||threads>8) throw new IllegalArgumentException();
+        if(bis<2||bis>1_000_000_000_000L||threads<1||threads>16) throw new IllegalArgumentException();
         long t=System.nanoTime();
         long anzahl=switch(art) {
             case "LILA" -> new FensterLabor((int)Math.ceil(Math.sqrt(bis))).zaehle(bis,threads);

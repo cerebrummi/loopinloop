@@ -4,7 +4,8 @@ cd /d "%~dp0"
 echo LILA - Vergleich der Primzahlsiebe
 echo JDK 21 oder neuer erforderlich. Die Messungen laufen mit niedriger Prioritaet.
 set "J=java.exe"
-if defined JAVA_HOME if exist "%JAVA_HOME%\bin\java.exe" set "J=%JAVA_HOME%\bin\java.exe"
+where java.exe >nul 2>nul
+if errorlevel 1 if defined JAVA_HOME if exist "%JAVA_HOME%\bin\java.exe" set "J=%JAVA_HOME%\bin\java.exe"
 "%J%" -version
 if errorlevel 1 goto fehler
 if not exist "out" mkdir "out"
@@ -21,11 +22,12 @@ if errorlevel 1 set "PROFIL=kurz"
 if errorlevel 2 set "PROFIL=probe"
 if errorlevel 3 set "PROFIL=standard"
 if errorlevel 4 set "PROFIL=lang"
-choice /c 248 /n /m "Maximale Rechenthreads [2,4,8] (Empfehlung 4)? "
-if errorlevel 4 goto fehler
+choice /c 248S /n /m "Rechenthreads [2,4,8,S fuer 16]? "
+if errorlevel 5 goto fehler
 if errorlevel 1 set "T=2"
 if errorlevel 2 set "T=4"
 if errorlevel 3 set "T=8"
+if errorlevel 4 set "T=16"
 echo.
 echo J = zusaetzlich primesieve 13.0 von GitHub herunterladen, SHA-256 pruefen und ausfuehren.
 echo N = drei Java-Siebe, ohne Download.
