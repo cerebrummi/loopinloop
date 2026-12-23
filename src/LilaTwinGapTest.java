@@ -4,7 +4,7 @@ public final class LilaTwinGapTest {
     static void check(boolean b){if(!b)throw new AssertionError();}
     static int gcd(int a,int b){while(b!=0){int t=a%b;a=b;b=t;}return a;}
     public static void main(String[] args)throws Exception{
-        Path path=Path.of("cache","LilaTwinGap-19-v1.bin");
+        Path path=Path.of("Silo","TwinGap","LilaTwinGap-19-v1.bin");
         long begin=System.nanoTime();var w=LilaTwinGap.open(path);
         System.out.printf(Locale.ROOT,"Open: %.3f ms%n",(System.nanoTime()-begin)/1e6);
         int n=0,sum=0,max=0;
