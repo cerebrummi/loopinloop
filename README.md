@@ -1,5 +1,7 @@
 # LILA – The Loop-in-Loop Automaton
 
+**16 Kombinationen aus Filterrad und Paarfenster.** [MATRIX.cmd](MATRIX.cmd) starten. [Anleitung](MATRIX.md)
+
 **30, 210 und 2310 vergleichen.** [RAD.cmd](RAD.cmd) starten und [Anleitung](RAD.md) lesen.
 
 [Alle 40 Primzwillingslisten als CSV in vier ZIP-Dateien](daten/primzwillinge/README.md) · MIT License · Copyright (c) 2026 Birke Heeren

@@ -3,11 +3,12 @@ import java.util.function.Consumer;
 
 /** Ein Bit pro zulässiger linker Seite. Nur Fenster oberhalb der Radprimzahlen. */
 final class PaarRad {
-    private final int wheel;
+    final int wheel;
+    private final int last;
     private final int[] residues, index;
 
     PaarRad(int w) {
-        if (w!=30 && w!=210 && w!=2310) throw new IllegalArgumentException();
+        last=LilaCache.lastPrime(w);
         wheel=w;
         residues=java.util.stream.IntStream.range(0,w)
             .filter(i->LilaCache.unit(i,w) && LilaCache.unit(i+2,w)).toArray();
@@ -29,7 +30,7 @@ final class PaarRad {
     }
 
     int count(LilaLong start,int width,LilaCache cache,Consumer<LilaLong> emit) {
-        if (width<1 || width>LilaFenster.MAX_WIDTH || start.compareTo(LilaLong.of(11))<=0)
+        if (width<1 || width>LilaFenster.MAX_WIDTH || start.compareTo(LilaLong.of(last))<=0)
             throw new IllegalArgumentException("Fenster ausserhalb des Messbereichs");
         long limit=start.add(LilaLong.of(width-1)).sqrt();
         int phase=(int)start.mod(wheel);
@@ -38,7 +39,7 @@ final class PaarRad {
         int groups=(stop+wheel-1)/wheel;
         var out=new BitSet(groups*size());
         cache.visit(limit,p->{
-            if (p<=11 && wheel%p==0) return;
+            if (p<=last) return;
             long d=p-start.mod(p);
             if (d==p) d=0;
             if (d>=width) return;

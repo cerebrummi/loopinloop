@@ -17,6 +17,19 @@ final class LilaCache {
     final boolean created;
     final long primes;
 
+    static int lastPrime(int wheel) {
+        return switch(wheel) {
+            case 30 -> 5;
+            case 210 -> 7;
+            case 2310 -> 11;
+            case 30030 -> 13;
+            case 510510 -> 17;
+            case 9699690 -> 19;
+            default -> throw new IllegalArgumentException("Unbekannte Periode");
+        };
+    }
+    private static final int[] FACTORS={5,7,11,13,17,19};
+
     static boolean unit(int n,int m) {
         while (m!=0) { int r=n%m; n=m; m=r; }
         return n==1;
@@ -25,8 +38,9 @@ final class LilaCache {
     LilaCache(Path file,long limit) throws IOException { this(file,limit,30); }
 
     LilaCache(Path file,long limit,int wheel) throws IOException {
-        if (limit<30 || limit>MAX || (wheel!=30 && wheel!=210 && wheel!=2310))
+        if (limit<30 || limit>MAX)
             throw new IllegalArgumentException("Filtergrenze oder Rad");
+        lastPrime(wheel);
         this.limit=limit;
         this.wheel=wheel;
         residues=java.util.stream.IntStream.range(1,wheel).filter(i->unit(i,wheel)).toArray();
@@ -60,8 +74,9 @@ final class LilaCache {
         FensterLabor lila=new FensterLabor(base);
         boolean[] small=new boolean[base+1];
         for (int p : lila.filterKopie()) small[p]=true;
-        long count=wheel==30?3:wheel==210?4:5;
-        int batch=FensterLabor.BLOCK/wheel;
+        long count=2;
+        for (int p:FACTORS) if (p<=lastPrime(wheel)) count++;
+        int batch=Math.max(1,FensterLabor.BLOCK/wheel);
         CRC32C crc=new CRC32C();
         try (var out=new DataOutputStream(new java.util.zip.CheckedOutputStream(
                 new BufferedOutputStream(Files.newOutputStream(tmp)),crc))) {
@@ -70,20 +85,27 @@ final class LilaCache {
             for (int g=0;g<groups;g+=batch) {
                 int n=Math.min(batch,groups-g);
                 long origin=(long)wheel*g;
-                byte[] segment=lila.fenster(origin+1,wheel*n);
+                // Das größte Rad umfasst mehrere aufeinanderfolgende Siebfenster.
+                int offset0=0;
+                byte[] segment=lila.fenster(origin+1,Math.min(wheel*n,FensterLabor.BLOCK));
                 byte[] packed=new byte[n*stride];
                 for (int j=0;j<n;j++) {
                     for (int b=0;b<residues.length;b++) {
                         int offset=wheel*j+residues[b];
                         long p=origin+offset;
-                        if (p<=limit && (p<=base ? small[(int)p] : segment[offset-1]==0)) {
+                        if (p>limit) break;
+                        if (offset>offset0+segment.length) {
+                            offset0+=segment.length;
+                            segment=lila.fenster(origin+offset0+1,Math.min(wheel*n-offset0,FensterLabor.BLOCK));
+                        }
+                        if (p<=base ? small[(int)p] : segment[offset-offset0-1]==0) {
                             packed[j*stride+(b>>>3)] |= (byte)(1<<(b&7));
                             count++;
                         }
                     }
                 }
                 out.write(packed);
-                if (limit==MAX && g%(batch*2048)==0) System.out.println("Filteraufbau "+wheel+"er "+100L*g/groups+" %");
+                if (limit==MAX && g%Math.max(batch,groups/10/batch*batch)==0) System.out.println("Filteraufbau "+wheel+"er "+100L*g/groups+" %");
             }
             if (limit==MAX && count!=455_052_511L) throw new IOException("Filteranzahl falsch: "+count);
             out.writeLong(count);
@@ -93,9 +115,7 @@ final class LilaCache {
 
     void visit(long end,LongConsumer use) {
         if (end>limit) throw new IllegalArgumentException("Filter fehlen");
-        if (end>=5) use.accept(5);
-        if (wheel>=210 && end>=7) use.accept(7);
-        if (wheel==2310 && end>=11) use.accept(11);
+        for (int p:FACTORS) if (p<=lastPrime(wheel) && p<=end) use.accept(p);
         var view=bits.duplicate();
         for (long origin=0;origin<=end;origin+=wheel) {
             for (int j=0;j<stride;j++) {

@@ -8,7 +8,7 @@ import static java.nio.file.StandardOpenOption.APPEND;
 
 public class RadVergleich {
     record Variant(LilaCache cache, PaarRad rad) {
-        String name() { return cache.wheel+"/"+(rad==null?6:cache.wheel); }
+        String name() { return cache.wheel+"/"+(rad==null?6:rad.wheel); }
     }
     record Window(LilaLong start,int width,int count,String hash) {}
     static String digest(List<LilaLong> pairs) throws Exception {
@@ -48,11 +48,14 @@ public class RadVergleich {
     }
 
     public static void main(String[] args) throws Exception {
+        boolean matrix=args.length>0 && args[0].equals("matrix");
+        if (matrix) args=Arrays.copyOfRange(args,1,args.length);
+        String tag=matrix?"Matrix":"Rad";
         boolean test=args.length==1 && "test".equals(args[0]);
         if (!test && args.length!=0) throw new IllegalArgumentException();
         var windows=windows(test);
         var root=Files.createDirectories(Path.of("messungen"));
-        var dir=Files.createTempDirectory(root,test?"RadTest-":"Rad-");
+        var dir=Files.createTempDirectory(root,tag+(test?"Test-":"-"));
         var report=dir.resolve("Bericht.txt");
         var csv=dir.resolve("Zeiten.csv");
         int total=windows.stream().mapToInt(Window::count).sum();
@@ -61,7 +64,10 @@ public class RadVergleich {
         Files.writeString(csv,"Runde;Position;Filterrad;Paarrad;Paare;Zeit_ns;SHA256_OK\n");
         long limit=test?1_000_000:LilaCache.MAX;
         var variants=new ArrayList<Variant>();
-        for (int wheel:new int[]{30,210,2310}) {
+        int[] wheels=matrix?new int[]{2310,30030,510510,9699690}:new int[]{30,210,2310};
+        var caches=new ArrayList<LilaCache>();
+        var pairs=new ArrayList<PaarRad>();
+        for (int wheel:wheels) {
             Path file=root.resolve("LILA"+wheel+"-v1-"+limit+".bits");
             long t=System.nanoTime();
             var cache=new LilaCache(file,limit,wheel);
@@ -69,13 +75,23 @@ public class RadVergleich {
                 +"Pruefung "+(System.nanoTime()-t)/1000000+" ms\n";
             System.out.print(line);
             Files.writeString(report,line,APPEND);
-            if (wheel==30) variants.add(new Variant(cache,null));
-            variants.add(new Variant(cache,new PaarRad(wheel)));
+            caches.add(cache);
+            pairs.add(new PaarRad(wheel));
         }
-        long[][] times=new long[4][4];
+        if (matrix) {
+            for (var c:caches) for (var r:pairs) variants.add(new Variant(c,r));
+        } else {
+            variants.add(new Variant(caches.getFirst(),null));
+            for (int i=0;i<wheels.length;i++) variants.add(new Variant(caches.get(i),pairs.get(i)));
+        }
+        long[][] times=new long[variants.size()][4];
         try (var pool=Executors.newFixedThreadPool(8)) {
-            for (int round=0;round<4;round++) for (int pos=0;pos<4;pos++) {
-                int i=(round+pos)%4;
+            for (int round=0;round<4;round++) for (int pos=0;pos<variants.size();pos++) {
+                // In jeder Runde jede Kombination genau einmal. Jede Kombination
+                // steht einmal pro Zeitviertel und einmal an jeder Position darin.
+                int filter=(pos%4+round)%4;
+                int pair=(pos/4+filter+round)%4;
+                int i=matrix ? 4*filter+pair : filter;
                 var v=variants.get(i);
                 System.out.println("Runde "+(round+1)+"/4, Filter/Paar "+v.name());
                 var jobs=new ArrayList<Future<List<LilaLong>>>();
@@ -91,14 +107,14 @@ public class RadVergleich {
                 System.out.println(elapsed/1000000+" ms, alle 10 Listen stimmen");
             }
         }
-        for (int i=0;i<4;i++) {
+        for (int i=0;i<variants.size();i++) {
             Arrays.sort(times[i]);
             double median=(times[i][1]+times[i][2])/2e6;
-            String line=variants.get(i).name()+" Median "+median+" ms\n";
+            String line=variants.get(i).name()+" Median "+String.format(Locale.ROOT,"%.3f",median)+" ms\n";
             System.out.print(line);
             Files.writeString(report,line,APPEND);
         }
-        Path tmp=dir.resolve("Rad.zip.part");
+        Path tmp=dir.resolve(tag+".zip.part");
         try (var zip=new ZipOutputStream(Files.newOutputStream(tmp))) {
             for (Path f:List.of(report,csv)) {
                 zip.putNextEntry(new ZipEntry(f.getFileName().toString()));
@@ -106,6 +122,6 @@ public class RadVergleich {
                 zip.closeEntry();
             }
         }
-        System.out.println("Zum Hochladen: "+Files.move(tmp,dir.resolve("Rad.zip")).toAbsolutePath());
+        System.out.println("Zum Hochladen: "+Files.move(tmp,dir.resolve(tag+".zip")).toAbsolutePath());
     }
 }
