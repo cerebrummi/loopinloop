@@ -1,5 +1,7 @@
 # LILA – The Loop-in-Loop Automaton
 
+**Fenstervergleich mit Bitdatei.** Unter Windows [SERIE.cmd](SERIE.cmd) starten. [Speicher, Filter und Messwerte](SERIE.md)
+
 **Zehn Stichproben zwischen 10¹⁹ und 10²⁰.** [LILALONG.cmd](LILALONG.cmd) mit JDK 21 oder neuer starten. [Anleitung zu Bericht, CSV und ZIP](LILALONG.md)
 
 **Primzwillinge zählen.** Unter Windows [ZWILLINGE.cmd](ZWILLINGE.cmd) öffnen. [Anleitung und geprüfte Ergebnisse](benchmark/ZWILLINGE.md)
