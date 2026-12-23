@@ -1,0 +1,6 @@
+LILA Vergleich 1
+Linux amd64
+Java 21.0.13.1+2-1-deb13u1-Debian
+Logische Prozessoren 9
+primesieve primesieve 13.0, <https://github.com/kimwalisch/primesieve>
+Profil probe, maximal 4 Threads

@@ -5,3 +5,5 @@ out/
 .metadata/
 .idea/
 .DS_Store
+
+/messungen/
