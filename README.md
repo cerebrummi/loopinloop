@@ -1,5 +1,7 @@
 # LILA — The Loop-in-Loop Automaton
 
+Read first: https://zenodo.org/records/21783131
+
 LILA is a Java implementation of Birke Heeren’s prime number automaton. It lets you watch a sieve unfold, count primes, and enumerate twin primes in intervals whose endpoints can reach **10²⁰**. The project began with a question about repeating patterns on paper strips. How much of the pattern do we need to unfold to decide which numbers survive?
 
 A twin prime pair is a pair of primes `(p, p + 2)`. For example, `(167, 169)` looks promising until the filter for 13 marks 169 = 13². A surviving candidate becomes a confirmed pair only after both numbers have passed every necessary filter.
