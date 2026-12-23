@@ -8,6 +8,7 @@ public final class LilaFenster {
 
     // Abstand vom ersten Seitenwert bis zum ersten Vielfachen in dieser Sechserreihe.
     private static void strike(BitSet out, int length, long delta, long p, long smallStart) {
+        if (delta >= 6L*length) return;
         while (delta % 6 != 0) delta += p;
         long j = delta / 6;
         if (smallStart + delta == p) j += p; // p selbst bleibt erhalten
@@ -16,6 +17,11 @@ public final class LilaFenster {
 
     /** Gibt jeweils die kleinere Primzahl eines ganz enthaltenen Paars aus. */
     public static int count(LilaLong start, int width, Consumer<LilaLong> emit) {
+        return count(start,width,emit,null);
+    }
+
+    static int count(LilaLong start, int width, Consumer<LilaLong> emit,
+                     java.util.function.BiConsumer<Long,java.util.function.LongConsumer> source) {
         if (width < 1 || width > MAX_WIDTH) throw new IllegalArgumentException("Fensterbreite");
         LilaLong end = start.add(LilaLong.of(width - 1));
         int total = 0;
@@ -31,16 +37,20 @@ public final class LilaFenster {
         long limit = end.sqrt();
         // Oberhalb der Filtergrenze kann keine Seite selbst ein Filter sein.
         long small = first.compareTo(LilaLong.of(limit)) <= 0 ? first.longValueExact() : limit + 1;
-        int base = (int)LilaLong.of(limit).sqrt();
-        FensterLabor lila = new FensterLabor(Math.max(2, base));
-        for (int p : lila.filterKopie()) {
-            if (p >= 5) filter(first, small, length, out, p);
-        }
-        for (long a = Math.max(5, base + 1); a <= limit; a += FensterLabor.BLOCK) {
-            int size = (int)Math.min(FensterLabor.BLOCK, limit - a + 1);
-            byte[] segment = lila.fenster(a, size);
-            for (int i = 0; i < size; i++)
-                if (segment[i] == 0) filter(first, small, length, out, a + i);
+        if (source != null) {
+            source.accept(limit, p -> filter(first,small,length,out,p));
+        } else {
+            int base = (int)LilaLong.of(limit).sqrt();
+            FensterLabor lila = new FensterLabor(Math.max(2, base));
+            for (int p : lila.filterKopie()) {
+                if (p >= 5) filter(first, small, length, out, p);
+            }
+            for (long a = Math.max(5, base + 1); a <= limit; a += FensterLabor.BLOCK) {
+                int size = (int)Math.min(FensterLabor.BLOCK, limit - a + 1);
+                byte[] segment = lila.fenster(a, size);
+                for (int i = 0; i < size; i++)
+                    if (segment[i] == 0) filter(first, small, length, out, a + i);
+            }
         }
         if (emit != null)
             for (int i = out.nextClearBit(0); i < length; i = out.nextClearBit(i + 1))
