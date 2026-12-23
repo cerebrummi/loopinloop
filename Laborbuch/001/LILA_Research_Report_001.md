@@ -19,7 +19,7 @@ Let P(p) be the product of all primes q <= p. Define B_p(x) = 1 if gcd(x, P(p)) 
 
 The residue vector R(x) = (x mod 2, x mod 3, ..., x mod 79) uniquely specifies x modulo P(79) by the Chinese remainder theorem. For a fixed step s, each component advances by s mod q, with one conditional subtraction. If s = P(p), every component for q <= p remains unchanged. This follows directly from divisibility, not from an empirical hypothesis.
 
-![Figure 1. Active registers (green) for primorial steps. Gray registers remain invariant.](lila_registers.png)
+![Figure 1. Active registers (green) for primorial steps. Gray registers remain invariant.](lila_registers.svg)
 
 A zero residue indicates a wheel exclusion. It does not distinguish a prime q from a composite multiple of q. Conversely, L is only survival of the finite wheel. Full primality testing requires additional work.
 
@@ -39,7 +39,7 @@ The absolute-mode sequence must fit within 96 bits. Steps 73# and 79# are theref
 
 ## 5. Preliminary transition results
 
-![Figure 2. Median of three trials, 17 workers. Rates are millions of complete wheel-state observations per second.](lila_transitions.png)
+![Figure 2. Median of three trials, 17 workers. Rates are millions of complete wheel-state observations per second.](lila_transitions.svg)
 
 | Step | Decimal | Hybrid | Residue |
 |---|---:|---:|---:|
