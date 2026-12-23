@@ -113,6 +113,12 @@ final class LilaCache {
         }
     }
 
+    // Nur Lesezugriff für das Verdichten des geprüften 19#-Filters.
+    ByteBuffer source19(long expectedLimit) {
+        if (wheel!=9699690 || limit!=expectedLimit) throw new IllegalArgumentException();
+        return bits.asReadOnlyBuffer();
+    }
+
     void visit(long end,LongConsumer use) {
         if (end>limit) throw new IllegalArgumentException("Filter fehlen");
         for (int p:FACTORS) if (p<=lastPrime(wheel) && p<=end) use.accept(p);
