@@ -1,0 +1,5 @@
+Java 26.0.1+8-34 | Windows 11
+Start 10000000000000000000 width 100000000
+Archived SHA256 9198aa1a2b173818e77d2a86ff28cbd5a8051b59a12d3efc253f42d19639977f
+Decoded primes 151876930; shared array bytes 607507720
+Setup and validation excluded from timings. Six is the same parallel kernel without Silo prefilter.
