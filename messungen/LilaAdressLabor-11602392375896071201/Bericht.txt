@@ -1,0 +1,5 @@
+Java 26.0.1+8-34 | Windows 11
+Start 10000000000000000000 width 100000000
+Primes 151876930
+Archived SHA256 9198aa1a2b173818e77d2a86ff28cbd5a8051b59a12d3efc253f42d19639977f
+Identical Six marking kernel; only remainder arithmetic varies. Setup and verification excluded. BigInteger modulus objects constructed per prime.
