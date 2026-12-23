@@ -7,7 +7,7 @@ public final class LilaDauerLabor {
     static final int WIDTH=100000000, WINDOWS=2048;
     // Multiple of six, with four-number overlap. First candidate shifts by STEP.
     static final long STEP=WIDTH-4L;
-    static final String[] METHODS={"LilaLong","LilaRestband","LilaRestbandCompact","LilaDecimal"};
+    static final String[] METHODS={"LilaLong","LilaRestband","LilaRestbandCompact","LilaDecimal","LilaPrimorial"};
     static final LilaLong START=LilaLong.parse("10000000000000000000");
     record Run(List<String> lists,long init,long[] times,long total){}
     static Run run(int windows,int mode,int threads,int[] primes,ExecutorService pool)throws Exception{
@@ -33,6 +33,7 @@ public final class LilaDauerLabor {
             int n=LilaFenster.slots(WIDTH,(int)(5-start.mod(6)));
             long limit=start.add(LilaLong.of(WIDTH-1)).sqrt();
             LilaDecimal dec=mode==3?LilaDecimal.parse(f.toString()):null;
+            LilaPrimorial prim=mode==4?LilaPrimorial.parse(f.toString()):null;
             boolean advance=window+1<windows;
             var jobs=new ArrayList<Future<BitSet>>();
             for(int k=0;k<threads;k++){
@@ -42,7 +43,7 @@ public final class LilaDauerLabor {
                     for(int i=a;i<z;i++){
                         long p=Integer.toUnsignedLong(primes[i]);
                         if(p<=limit){
-                            long r=mode==2?compact.remainder(i):mode==1?band.remainder(i):mode==3?dec.mod(p):f.mod(p);
+                            long r=mode==2?compact.remainder(i):mode==1?band.remainder(i):mode==3?dec.mod(p):mode==4?prim.mod(p):f.mod(p);
                             long d=r==0?0:p-r;
                             LilaTwinLabor.strike(b,n,d,p);
                             LilaTwinLabor.strike(b,n,d<2?d+p-2:d-2,p);
@@ -79,6 +80,7 @@ public final class LilaDauerLabor {
         },"duration-watchdog");
         watchdog.setDaemon(true);watchdog.start();
         LilaRestbandCompactTest.main(args);
+        LilaPrimorialTest.main(args);
         int[] lengths=test?new int[]{2}:new int[]{128,512,2048};
         int maxWindows=lengths[lengths.length-1],threads=test?2:17,trials=test?1:3;
         Path root=Path.of("messungen");long max=LilaCache.MAX;
@@ -125,6 +127,6 @@ public final class LilaDauerLabor {
                 }
             }
         }
-        System.out.println(test?"PASS: short duration test":"PASS: all 36 duration series");
+        System.out.println(test?"PASS: short duration test":"PASS: all 45 duration series");
     }
 }
