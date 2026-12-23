@@ -3,6 +3,12 @@ setlocal
 cd /d "%~dp0"
 if not exist out-liladecimal mkdir out-liladecimal
 javac -d out-liladecimal src\LilaDecimal.java src\LilaDecimalTest.java
-if errorlevel 1 exit /b 1
+set "rc=%errorlevel%"
+if not "%rc%"=="0" goto finish
 java -cp out-liladecimal LilaDecimalTest
-exit /b %errorlevel%
+set "rc=%errorlevel%"
+:finish
+echo.
+echo Exit code: %rc%
+pause
+exit /b %rc%
