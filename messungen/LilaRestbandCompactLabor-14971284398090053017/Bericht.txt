@@ -1,0 +1,4 @@
+Java 26.0.1+8-34 | Windows 11
+Start 10000000000000000000 width 100000000 step 99999996 windows 128
+Primes 151876930; full band bytes 1215015440; compact band bytes 630553532
+Four-number overlap preserves six-grid phase; ownership by left endpoint prevents duplicates. Initialization includes allocation; setup and reference validation excluded.
