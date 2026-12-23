@@ -1,0 +1,5 @@
+# LilaTwinGap
+
+Persistent cyclic twin-candidate wheel for 19# = 9,699,690. The 378,675 admissible left residues are coprime to the wheel together with their right partners. Each cyclic gap is stored as one unsigned byte in units of six, including the wraparound gap. The file is big-endian: magic LTG1, version, period, count, first residue (five 32-bit integers), CRC32C (64-bit), then gap bytes. Total size 378,703 bytes. Loading reconstructs an int array for binary search and validates every residue, the count, checksum, and period. Invalid existing files fail rather than silently regenerate. Atomic publication requires filesystem support.
+
+Run LILATWINGAP.cmd twice to exercise generation and reuse. The test checks every integer in the period against an independent gcd calculation, compares PaarRad's count, verifies roundtrip and rejects a corrupted copy. The cache is cache/LilaTwinGap-19-v1.bin. Keep generated caches local; do not stage them. This is a periodic prefilter, not a prime list. Upper residue transition tables and full sieve integration are subsequent work.
