@@ -1,0 +1,18 @@
+OK: CP 1 bis 19, Stufe 1000000, letzte 1024 Stellen bis 10^12, Zählung bis 10^8
+Aufbau 1000000 nach Tests 4.234 ms, 78498 Filter, 313992 Byte int-Nutzdaten
+Lauf 1   Threads 1   1.230 s   50847534 Primzahlen
+Lauf 1   Threads 2   0.627 s   50847534 Primzahlen
+Lauf 1   Threads 4   0.316 s   50847534 Primzahlen
+Lauf 1   Threads 8   0.156 s   50847534 Primzahlen
+Lauf 2   Threads 2   0.613 s   50847534 Primzahlen
+Lauf 2   Threads 4   0.329 s   50847534 Primzahlen
+Lauf 2   Threads 8   0.202 s   50847534 Primzahlen
+Lauf 2   Threads 1   1.252 s   50847534 Primzahlen
+Lauf 3   Threads 4   0.343 s   50847534 Primzahlen
+Lauf 3   Threads 8   0.166 s   50847534 Primzahlen
+Lauf 3   Threads 1   1.280 s   50847534 Primzahlen
+Lauf 3   Threads 2   0.623 s   50847534 Primzahlen
+Median 1 Threads 1.252 s
+Median 2 Threads 0.623 s
+Median 4 Threads 0.329 s
+Median 8 Threads 0.166 s

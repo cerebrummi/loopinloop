@@ -1,0 +1,5 @@
+Swing-Komponenten und Bedienung ohne Bildschirm OK
+Stufen 1 bis 19 vollständig gleich. Geprüfte Bandstellen 10846365
+Stufe 29   Breite 6469693230   100 Fenster mit je 257 Stellen OK
+Stufe 101   Breite 232862364358497360900063316880507363070   100 Fenster mit je 257 Stellen OK
+Alle Tests bestanden.

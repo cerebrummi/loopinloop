@@ -1,0 +1,7 @@
+bin/
+out/
+*.class
+*.jar
+.metadata/
+.idea/
+.DS_Store
