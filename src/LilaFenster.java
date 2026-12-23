@@ -22,17 +22,29 @@ public final class LilaFenster {
 
     static int count(LilaLong start, int width, Consumer<LilaLong> emit,
                      java.util.function.BiConsumer<Long,java.util.function.LongConsumer> source) {
-        if (width < 1 || width > MAX_WIDTH) throw new IllegalArgumentException("Fensterbreite");
+        if (width > MAX_WIDTH) throw new IllegalArgumentException("Fensterbreite");
+        return wide(start,width,emit,source);
+    }
+
+    static int slots(long width,int skip) {
+        if (width<1 || width>10_000_000_000L || skip<0 || skip>5)
+            throw new IllegalArgumentException("Fensterbreite oder Versatz");
+        return width<skip+3 ? 0 : Math.toIntExact((width-skip-3)/6+1);
+    }
+
+    static int wide(LilaLong start,long width,Consumer<LilaLong> emit,
+                    java.util.function.BiConsumer<Long,java.util.function.LongConsumer> source) {
+        int skip=(int)(5-start.mod(6));
+        int length=slots(width,skip);
+        if (source==null && width>MAX_WIDTH) throw new IllegalArgumentException("Filterquelle fehlt");
         LilaLong end = start.add(LilaLong.of(width - 1));
         int total = 0;
         if (start.compareTo(LilaLong.of(3)) <= 0 && end.compareTo(FIVE) >= 0) {
             total++;
             if (emit != null) emit.accept(LilaLong.of(3));
         }
-        int skip = (int)(5 - start.mod(6));
-        if (width < skip + 3) return total;
+        if (length==0) return total;
         LilaLong first = start.add(LilaLong.of(skip));
-        int length = (width - skip - 3) / 6 + 1;
         BitSet out = new BitSet(length);
         long limit = end.sqrt();
         // Oberhalb der Filtergrenze kann keine Seite selbst ein Filter sein.
