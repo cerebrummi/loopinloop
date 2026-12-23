@@ -7,7 +7,7 @@ public final class LilaRestbandCompactLabor {
     static final int WIDTH=100000000, WINDOWS=128;
     // Multiple of six, with four-number overlap. First candidate shifts by STEP.
     static final long STEP=WIDTH-4L;
-    static final String[] METHODS={"LilaLong","LilaRestband","LilaRestbandCompact"};
+    static final String[] METHODS={"LilaLong","LilaRestband","LilaRestbandCompact","LilaDecimal"};
     static final LilaLong START=LilaLong.parse("10000000000000000000");
     record Run(List<List<LilaLong>> lists,long init,long[] times,long total){}
     static Run run(int windows,int mode,int threads,int[] primes,ExecutorService pool)throws Exception{
@@ -32,6 +32,7 @@ public final class LilaRestbandCompactLabor {
             LilaLong f=first.add(LilaLong.of(STEP*window));
             int n=LilaFenster.slots(WIDTH,(int)(5-start.mod(6)));
             long limit=start.add(LilaLong.of(WIDTH-1)).sqrt();
+            LilaDecimal dec=mode==3?LilaDecimal.parse(f.toString()):null;
             boolean advance=window+1<windows;
             var jobs=new ArrayList<Future<BitSet>>();
             for(int k=0;k<threads;k++){
@@ -41,7 +42,7 @@ public final class LilaRestbandCompactLabor {
                     for(int i=a;i<z;i++){
                         long p=Integer.toUnsignedLong(primes[i]);
                         if(p<=limit){
-                            long r=mode==2?compact.remainder(i):mode==1?band.remainder(i):f.mod(p);
+                            long r=mode==2?compact.remainder(i):mode==1?band.remainder(i):mode==3?dec.mod(p):f.mod(p);
                             long d=r==0?0:p-r;
                             LilaTwinLabor.strike(b,n,d,p);
                             LilaTwinLabor.strike(b,n,d<2?d+p-2:d-2,p);
@@ -93,16 +94,16 @@ public final class LilaRestbandCompactLabor {
         for(int windows:new int[]{8,32,128})for(int threads:new int[]{1,8,17})try(var pool=Executors.newFixedThreadPool(threads)){
             var expected=new ArrayList<>(ref.subList(0,windows));
             if(windows<WINDOWS){var tail=new ArrayList<LilaLong>();LilaFenster.count(START.add(LilaLong.of(STEP*(windows-1))),WIDTH,tail::add,pg::visit);expected.set(windows-1,tail);}
-            for(int mode=0;mode<3;mode++)if(!run(windows,mode,threads,primes,pool).lists().equals(expected))throw new AssertionError("Warmup mismatch");
-            for(int trial=0;trial<3;trial++)for(int k=0;k<3;k++){
-                int mode=(trial+k)%3;
-                var r=run(mode,threads,primes,pool);
-                if(!r.lists().equals(ref))throw new AssertionError("List mismatch");
+            for(int mode=0;mode<METHODS.length;mode++)if(!run(windows,mode,threads,primes,pool).lists().equals(expected))throw new AssertionError("Warmup mismatch");
+            for(int trial=0;trial<3;trial++)for(int k=0;k<METHODS.length;k++){
+                int mode=(trial+k)%METHODS.length;
+                var r=run(windows,mode,threads,primes,pool);
+                if(!r.lists().equals(expected))throw new AssertionError("List mismatch");
                 for(int i=0;i<windows;i++)Files.writeString(csv,windows+","+threads+","+METHODS[mode]+","+(trial+1)+","+r.init()+","+r.total()+","+(i+1)+","+r.times()[i]+","+r.lists().get(i).size()+","+RadVergleich.digest(r.lists().get(i))+"\n",APPEND);
-                System.out.printf(Locale.ROOT,"%d %s trial %d: %.3f s PASS%n",threads,METHODS[mode],trial+1,r.total()/1e9);
+                System.out.printf(Locale.ROOT,"%d windows, %d workers, %s trial %d: %.3f s PASS%n",windows,threads,METHODS[mode],trial+1,r.total()/1e9);
             }
         }
-        System.out.println("PASS: all 81 series, 4536 measured windows");
+        System.out.println("PASS: all 108 series, 6048 measured windows");
         System.out.println(dir.toAbsolutePath());
     }
 }
