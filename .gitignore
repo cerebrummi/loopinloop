@@ -9,3 +9,7 @@ out/
 # Include every measurement, including files matched by the rules above.
 !/messungen/
 !/messungen/**
+
+# Publish reusable mathematical datasets.
+!/Silo/
+!/Silo/**
