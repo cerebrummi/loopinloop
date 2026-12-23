@@ -7,16 +7,39 @@ final class PaarRad {
     private final int last;
     private final int[] residues, index;
 
-    PaarRad(int w) {
+    final int pack;
+
+    PaarRad(int w) { this(w,1); }
+
+    PaarRad(int w,int pack) {
+        this.pack=pack;
         last=LilaCache.lastPrime(w);
         wheel=w;
         residues=java.util.stream.IntStream.range(0,w)
             .filter(i->LilaCache.unit(i,w) && LilaCache.unit(i+2,w)).toArray();
-        index=new int[w];
+        index=new int[switch(pack) {
+            case 1 -> w;
+            case 6 -> w/6;
+            case 30 -> w/30*3;
+            default -> throw new IllegalArgumentException("Packung");
+        }];
         Arrays.fill(index,-1);
-        for (int i=0;i<residues.length;i++) index[residues[i]]=i;
+        for (int i=0;i<residues.length;i++) index[slot(residues[i])]=i;
     }
 
+    // Nur für linke Seiten 6k-1. Modulo 30 bleiben 11, 17 und 29.
+    private int slot(int r) {
+        if (pack==1) return r;
+        if (pack==6) return r/6;
+        return switch(r%30) {
+            case 11 -> r/30*3;
+            case 17 -> r/30*3+1;
+            case 29 -> r/30*3+2;
+            default -> -1;
+        };
+    }
+
+    int indexBytes() { return index.length*Integer.BYTES; }
     int size() { return residues.length; }
 
     private void strike(BitSet out,int phase,int width,long p,long delta) {
@@ -24,7 +47,9 @@ final class PaarRad {
         // phase + delta beschreibt die linke Seite, auch beim Treffer rechts.
         while ((phase+delta)%6!=5) delta+=p;
         for (long x=phase+delta;x<phase+width-2;x+=6*p) {
-            int rank=index[(int)x%wheel];
+            int s=slot((int)x%wheel);
+            if (s<0) continue;
+            int rank=index[s];
             if (rank>=0) out.set((int)x/wheel*size()+rank);
         }
     }

@@ -1,5 +1,7 @@
 # LILA – The Loop-in-Loop Automaton
 
+**Filterrad 9.699.690 mit kleinen und großen Paarrädern.** [FEIN.cmd](FEIN.cmd) starten. [Anleitung](FEIN.md)
+
 **16 Kombinationen aus Filterrad und Paarfenster.** [MATRIX.cmd](MATRIX.cmd) starten. [Anleitung](MATRIX.md)
 
 **30, 210 und 2310 vergleichen.** [RAD.cmd](RAD.cmd) starten und [Anleitung](RAD.md) lesen.
