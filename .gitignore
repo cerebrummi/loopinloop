@@ -6,4 +6,6 @@ out/
 .idea/
 .DS_Store
 
-/messungen/
+# Include every measurement, including files matched by the rules above.
+!/messungen/
+!/messungen/**
