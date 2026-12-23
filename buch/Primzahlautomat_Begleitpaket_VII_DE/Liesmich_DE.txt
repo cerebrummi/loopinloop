@@ -1,0 +1,17 @@
+Der Primzahlautomat – Wie ich die Primzahlen kennenlernte
+Birke Heeren | Deutsche Leseausgabe VII
+
+Private Arbeitskopie mit bearbeitbaren Quellen. Zur Weitergabe ist das Buch als zusammenhängendes PDF gedacht. Die 16 englischen Originalartikel sind Bestandteile des Buchs. Deutschsprachige Kurzfassungen führen in die Artikel ein.
+
+Zum Nachrechnen im entpackten Ordner mit Python 3.11
+python windows.py
+python gitter.py
+
+Für den Buchsatz in einer eigenen Kopie des entpackten Ordners
+python -m pip install pymupdf reportlab pillow
+python -X utf8 setzen.py
+python -X utf8 band.py
+
+Die Formeln sind bereits gesetzt. Änderungen an den Formeln erfordern zusätzlich pdflatex. Haupttexte und Aufgaben stehen in Buch.txt, Mathematik.txt und Aufgaben.txt. Nach Änderungen bitte die Umbrüche und Seitenverweise kontrollieren. Die Zwischendateien sind ungeschützt. Jeder neue Satz vergibt ein neues zufälliges Berechtigungspasswort für das fertige PDF.
+
+Das separate Lean-Archiv dokumentiert den vorhandenen Projektstand. Es ist keine formale Prüfung des gesamten Lehrbuchs.

@@ -1,0 +1,75 @@
+\documentclass[12pt]{article}
+\usepackage{amsmath,amssymb,xcolor}
+\definecolor{ink}{HTML}{112F40}
+\input{glyphtounicode}\pdfgentounicode=1
+\pagestyle{empty}\setlength{\textwidth}{650pt}\setlength{\oddsidemargin}{-60pt}\pdfpagewidth=690pt
+\begin{document}\color{ink}
+\noindent$\displaystyle W_n=\prod_{p\le n}p,\qquad c_n:\{0,\ldots,W_n-1\}\longrightarrow\{\mathrm L,\mathrm M\}.$\newpage
+\noindent$\displaystyle j_n(x)=(x-n-1)\bmod W_n,\qquad 0\le j_n(x)<W_n.$\newpage
+\noindent$\displaystyle E_n=\begin{cases}\mathrm P,&c_{n-1}(0)=\mathrm L,\\ \mathrm M,&c_{n-1}(0)=\mathrm M.\end{cases}\qquad(n\ge2)$\newpage
+\noindent$\displaystyle (Sw)(j)=w((j+1)\bmod W),\qquad (X_n v)(j)=v(j\bmod W),\quad 0\le j<nW.$\newpage
+\noindent$\displaystyle (F_n u)(j)=\begin{cases}\mathrm M,&j\equiv-1\pmod n,\\u(j),&\text{sonst}.\end{cases}$\newpage
+\noindent$\displaystyle c_n=\begin{cases}(F_n\circ X_n\circ S)(c_{n-1}),&E_n=\mathrm P,\\ S(c_{n-1}),&E_n=\mathrm M.\end{cases}$\newpage
+\noindent$\displaystyle c_n(j_n(x))=\mathrm L\quad\Longleftrightarrow\quad\gcd(x,W_n)=1.$\newpage
+\noindent$\displaystyle c_{n-1}(0)=\mathrm L\quad\Longleftrightarrow\quad p\nmid n\ \text{für alle Primzahlen }p<n.$\newpage
+\noindent$\displaystyle \gcd(x,W_{n-1})=1\ \text{ und }\ n\nmid x\quad\Longleftrightarrow\quad\gcd(x,nW_{n-1})=1.$\newpage
+\noindent$\displaystyle x\equiv-d\pmod p,\qquad x\equiv1\pmod q\quad(q\mid W_n,\ q\ne p,\ q\text{ prim}).$\newpage
+\noindent$\displaystyle \log W_n=\vartheta(n)=\sum_{p\le n}\log p\sim n,\qquad W_n=\exp(n+o(n)).$\newpage
+\noindent$\displaystyle v'=M_qv,\qquad M_q=\begin{pmatrix}q-2&0&0&0\\1&q-1&0&0\\1&0&q-1&0\\0&1&1&q\end{pmatrix}.$\newpage
+\noindent$\displaystyle j_{\rm links}\equiv-xW^{-1},\qquad j_{\rm rechts}\equiv-(x+2)W^{-1}\pmod q.$\newpage
+\noindent$\displaystyle \det(\lambda I-M_q)=(\lambda-q+2)(\lambda-q+1)^2(\lambda-q).$\newpage
+\noindent$\displaystyle \begin{pmatrix}A'\\A'+B'\\A'+C'\\A'+B'+C'+D'\end{pmatrix}=\operatorname{diag}(q-2,q-1,q-1,q)\begin{pmatrix}A\\A+B\\A+C\\A+B+C+D\end{pmatrix}.$\newpage
+\noindent$\displaystyle R_n=\prod_{5\le p\le n}\left(1-\frac1p\right),\qquad U_n=\prod_{5\le p\le n}\left(1-\frac2p\right).$\newpage
+\noindent$\displaystyle (f_a,f_b,f_c,f_d)=(U_n,\ R_n-U_n,\ R_n-U_n,\ 1-2R_n+U_n).$\newpage
+\noindent$\displaystyle V_n=\frac12\prod_{3\le p\le n}\left(1-\frac2p\right).$\newpage
+\noindent$\displaystyle \frac{1-2/p}{(1-1/p)^2}=1-\frac{1}{(p-1)^2},\qquad C_2=\prod_{p>2}\left(1-\frac{1}{(p-1)^2}\right).$\newpage
+\noindent$\displaystyle V_n\sim\frac{2C_2 e^{-2\gamma}}{(\log n)^2},\qquad f_a\sim\frac{12C_2 e^{-2\gamma}}{(\log n)^2}.$\newpage
+\noindent$\displaystyle A_W=\{x\in\mathbb Z/W\mathbb Z:\gcd(x(x+2),W)=1\},\quad B_W=\pi_W(A_W),\quad \pi_W(x)=x(x+2).$\newpage
+\noindent$\displaystyle r\circ\pi_{qW}=\pi_W\circ r\qquad\text{auf }A_{qW}.$\newpage
+\noindent$\displaystyle u^2=v^2\quad\Longleftrightarrow\quad (u-v)(u+v)=0\quad\Longleftrightarrow\quad v=\pm u.$\newpage
+\noindent$\displaystyle |\pi_W^{-1}(b)|=2^{k(b)},\qquad k(b)=\#\{p\mid W:\ p>2,\ b\not\equiv-1\pmod p\}.$\newpage
+\noindent$\displaystyle G_W(t)=\sum_{b\in B_W}t^{k(b)}=\prod_{\substack{p\mid W\\p>2}}\left(1+\frac{p-3}{2}t\right).$\newpage
+\noindent$\displaystyle G_{210}(t)=(1+t)(1+2t)=1+3t+2t^2.$\newpage
+\noindent$\displaystyle \sum_{b\in B_W}|\pi_W^{-1}(b)|^2=G_W(4),\qquad D_W=\frac{G_W(4)-G_W(2)}2.$\newpage
+\noindent$\displaystyle m+1=(x+1)^2,\qquad x=\operatorname{isqrt}(m+1)-1.$\newpage
+\noindent$\displaystyle S_W=\{p<x\le p+W:\gcd(x(x+2),W)=1\},\quad R_W=\{u-1:u\ge2,\ u^2-1\in M\}.$\newpage
+\noindent$\displaystyle a_n(r)=n+1+((r-n-1)\bmod W_n),\qquad L_n(r)=a_n(r)+W_n\mathbb N_0.$\newpage
+\noindent$\displaystyle \{x>n:\gcd(x,W_n)=1\}=\bigsqcup_{r\in(\mathbb Z/W_n\mathbb Z)^\times}L_n(r).$\newpage
+\noindent$\displaystyle a+Wt=a+Wi+qWj,\qquad 0\le i<q,\quad j\ge0.$\newpage
+\noindent$\displaystyle D_p=\{pr:r\ge p,\ P^-(r)\ge p\}.$\newpage
+\noindent$\displaystyle \#\{m\le X:\Omega(m)=2\}=\sum_{p\le\sqrt X}(\pi(X/p)-\pi(p)+1).$\newpage
+\noindent$\displaystyle m<dr^2\quad\Longrightarrow\quad\Omega(m)=k.$\newpage
+\noindent$\displaystyle m=\prod_{p\mid m}p^{e_p},\quad H_j=\#\{p:e_p\ge j\},\qquad \Omega(m)=\sum_{j\ge1}H_j.$\newpage
+\noindent$\displaystyle A=H_1-\mathbf{1}_{\{m\ \mathrm{prim}\}},\qquad B+1=2^{H_2},\qquad C+1=\prod_{p\mid m}\left(1+\left\lfloor e_p/3\right\rfloor\right).$\newpage
+\noindent$\displaystyle \exists g:\ f=g\circ R\quad\Longleftrightarrow\quad R(u)=R(v)\ \Longrightarrow\ f(u)=f(v)\quad\text{für alle }u,v.$\newpage
+\noindent$\displaystyle \mu(m)=\begin{cases}0,&B>0,\\-1,&A=0,\\(-1)^A,&\text{sonst}.\end{cases}\qquad \lambda(m)=(-1)^{\Omega(m)}.$\newpage
+\noindent$\displaystyle \nu_p(H)=|\{h\bmod p:h\in H\}|,\qquad \nu_p(H)<p\quad\text{für jedes }p.$\newpage
+\noindent$\displaystyle t\equiv-uW^{-1}\pmod q$\newpage
+\noindent$\displaystyle C_{q,a}=\{u\in U:u\equiv a\pmod q\},\qquad \mathcal C_J=\{C_{q,a}:q\in J,\ 0\le a<q\}.$\newpage
+\noindent$\displaystyle A(U)=\sum_{J\subseteq Q}(-1)^{|J|}F(U,\mathcal C_J).$\newpage
+\noindent$\displaystyle Z(n)=\sum_{x=n+1}^{2n-3}\tau(x),\qquad Z(n+1)-Z(n)=\tau(2n-1)-\tau(n+1).$\newpage
+\noindent$\displaystyle \frac{x+3}{2}\le n\le x-1,\qquad \#\{n:x\text{ ist enthalten}\}=\frac{x-3}{2}.$\newpage
+\noindent$\displaystyle \sum_{i=0}^{r} Z(6\cdot2^i+5)=\sum_{k=3}^{2^{r+1}+1}\tau(6k-1).$\newpage
+\noindent$\displaystyle Y(t)=\sum_{j=1}^L F(t+j),\qquad \mathbb E Y=L V_n.$\newpage
+\noindent$\displaystyle K_n(h)=\mathbb E[F(t)F(t+h)]=\prod_{p\le n}\left(1-\frac{\nu_p(\{0,2,h,h+2\})}{p}\right).$\newpage
+\noindent$\displaystyle \operatorname{Var}Y=L V_n(1-V_n)+2\sum_{h=1}^{L-1}(L-h)(K_n(h)-V_n^2).$\newpage
+\noindent$\displaystyle t\equiv1\pmod2,\qquad t\equiv0\pmod p\quad(2<p\le n).$\newpage
+\noindent$\displaystyle \log(1+R_n)=o(\log n).$\newpage
+\noindent$\displaystyle y=Y^{1/3},\qquad S=\{X<x\le2X:\gcd(x(x+2),P(y))=1\}.$\newpage
+\noindent$\displaystyle \mathbf{1}_{\mathbb P}(m)=\frac{1-\lambda(m)}2.$\newpage
+\noindent$\displaystyle 4T(X)=|S|-\sum_{x\in S}\lambda(x)-\sum_{x\in S}\lambda(x+2)+\sum_{x\in S}\lambda(x)\lambda(x+2).$\newpage
+\noindent$\displaystyle \max(0,l+r-n)\le c\le\min(l,r).$\newpage
+\noindent$\displaystyle T-L_T=C-L_C=\sum_i\min(T_i,C_i).$\newpage
+\noindent$\displaystyle R=\sqrt{Y},\qquad z=\max\{y,R+1-\sqrt{2R-1}\},\qquad C_z=0.$\newpage
+\noindent$\displaystyle 2\sqrt{x}\le a+b<z+\frac{x+2}{z}.$\newpage
+\noindent$\displaystyle \frac{(\sqrt{x}-z)^2+2}{z}\le\frac{(R-z)^2+2}{z}\le2.$\newpage
+\noindent$\displaystyle r=\sum_{i=1}^k a_i P_{i-1},\quad 0\le a_i<p_i,\qquad \xi_k(r)=\sum_{i=1}^k\frac{a_i}{P_i}.$\newpage
+\noindent$\displaystyle N_k=\prod_{i=1}^k(p_i-\nu_{p_i}(H)),\qquad |K_k|=\rho_k=\frac{N_k}{P_k},\qquad K_H=\bigcap_{k\ge1}K_k.$\newpage
+\noindent$\displaystyle h_m(t)=t(\log\log(1/t))^m,\qquad C_H=e^{-m\gamma}\prod_p\frac{1-\nu_p(H)/p}{(1-1/p)^m}.$\newpage
+\noindent$\displaystyle \rho_k\sim\frac{C_H}{(\log p_k)^m},\qquad \log P_k\sim p_k,\qquad N_k h_m(1/P_k)\longrightarrow C_H.$\newpage
+\noindent$\displaystyle \mathcal H^{h_m}(K_H)\le C_H,\qquad |K_H|=0.$\newpage
+\noindent$\displaystyle \mu(J)\le\frac{t}{\rho_{k+1}}\left(1+\frac{2}{tP_{k+1}}\right),\qquad \frac{2}{tP_{k+1}}\le\frac{2}{p_{k+1}}.$\newpage
+\noindent$\displaystyle \mu(J)\le\frac{1+o(1)}{C_H}h_m(t)\quad(t\downarrow0).$\newpage
+\noindent$\displaystyle \mathcal H^{h_m}(K_H)=C_H,\qquad \dim_{\rm H}K_H=\dim_{\rm B}K_H=1.$\newpage
+\noindent$\displaystyle \sum_j\ell_j=\max K-\min K,\qquad \zeta_{\mathcal L}(s)=\sum_j\ell_j^s,\qquad \ell_j^s=\exp(s\log\ell_j).$\newpage
+\noindent$\displaystyle \zeta_{\mathcal L}(1+it)=\sum_j\ell_j e^{-it u_j}=\int e^{-itu}\,d\sigma(u),\qquad \sigma=\sum_j\ell_j\delta_{u_j}.$\newpage\end{document}

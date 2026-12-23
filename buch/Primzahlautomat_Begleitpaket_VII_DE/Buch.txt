@@ -1,0 +1,787 @@
+@Auftakt|Wie alles anfing
+Ich war acht oder neun Jahre alt, als mir eine Freundin erzählte, dass Primzahlen interessant seien. Wir saßen im Sandkasten.
+Meinen ersten Primzahlautomaten habe ich viele Jahre später aus Papierstreifen gebaut. Aus der Ozeanographie kannte ich die Überlagerung von Wellen. Wie würde es aussehen, wenn ich die verschiedenen Perioden der Primzahlen übereinanderlegte?
+Jede zweite Stelle, jede dritte, jede fünfte. Wo treffen sich die Markierungen? Welche Stellen bleiben frei? Und wo finde ich zwei freie Stellen im Abstand zwei?
+Als Biologin wollte ich wissen, wie es der nächsten Generation ergeht. Ich verfolgte eine freie Stelle durch die Kopien eines Musters. Manche Kinder verschwanden. Andere hatten schon wieder eigene Kinder. Für das, was ich sah, entwickelte ich mit der Zeit meine eigene mathematische Sprache.
+Als Softwareentwicklerin konnte ich dem Computer die Arbeit überlassen, für die meine Papierstreifen längst nicht mehr ausreichten.
+#Warum ein Lehrbuch?
+Menschen und KI-Systeme haben mich darauf aufmerksam gemacht, dass sich an dem Automaten gut erklären lässt, wie man Primzahlen und Primzwillinge findet. Am liebsten würde ich dir meine Streifen über den Tisch schieben, damit du selbst ausprobieren kannst, wie es geht.
+Ob es unendlich viele Primzwillinge gibt, konnte ich nicht beweisen. Wie nahe man der Antwort zu sein glaubt, wenn man etwas zählt, und wie viel es ausmacht, was genau man gezählt hat, davon handelt dieses Buch.
+Birke Heeren
+@Inhalt|Inhalt
+!toc
+@Einstieg|Von den Wellen zum Papier
+!waves
+#Ein dritter Streifen
+Markiere jetzt jedes fünfte Feld. Welche Markierung ist bis zur 15 neu? Nur die bei 5. Auf der 10 liegt schon der Zweierstreifen, auf der 15 der Dreierstreifen. Führe das Muster bis zur 30 fort.
+Hier zeigen wir die Teilbarkeit. Der Automat liest eine Primzahl am Kopf zuerst ab. Erst dann markiert er ihre späteren Vielfachen. So bleiben uns 2, 3 und 5 als Primzahlen erhalten.
+@|Was ist eine Primzahl?
+Lege zwölf Plättchen auf den Tisch. Schiebe sie zu einem Rechteck aus drei Reihen mit je vier Plättchen zusammen. Geht es auch mit zwei Reihen? Und was passiert, wenn du ein dreizehntes Plättchen hinzulegst?
+|Anzahl|Rechtecke bis auf Drehung|Einordnung
+|1|1 × 1|Sonderfall
+|12|1 × 12, 2 × 6, 3 × 4|zusammengesetzt
+|13|1 × 13|prim
+|25|1 × 25, 5 × 5|zusammengesetzt
+Eine natürliche Zahl größer als eins ist prim, wenn sie genau zwei positive Teiler hat, die Eins und sich selbst. Bei der Eins wäre das zweimal derselbe Teiler. Darum bekommt sie im Automaten ihr eigenes Zeichen.
+#Wie weit musst du suchen?
+Hat ein Rechteck die Fläche 25, können nicht beide Seiten länger als 5 sein. Allgemein muss bei einer Zerlegung in zwei Faktoren mindestens einer höchstens so groß wie die Quadratwurzel sein. Ist dieser Faktor selbst zusammengesetzt, hat er einen noch kleineren Primteiler.
+>Probiere es mit 167 und 169. Beide bestehen die Teilbarkeitstests mit 2, 3, 5, 7 und 11. Warum darfst du bei der einen Zahl schon aufhören und bei der anderen noch nicht?
+Bei 167 liegt die nächste Primzahl 13 schon jenseits der Wurzel. Bei 169 ist sie genau die Wurzel. Das Quadrat 13 × 13 wird uns noch oft begegnen.
+@|Drei Wege durch das Buch
+#A   Entdecken
+Die Bilder und Beispiele lassen sich mit Papier und Stift nachvollziehen. Über das Inhaltsverzeichnis kannst du von einem A-Teil zum nächsten springen. Wenn du bei einer Frage hängen bleibst, versuche zuerst, die Zahlen zu verändern.
+#B   Verstehen
+Hier werden aus den Beobachtungen mathematische Aussagen. Vor allem eine Unterscheidung ist wichtig. Wie viele Paare gibt es in einer vollen Periode? Und wie viele davon stehen gerade dort, wo der Automat jetzt liest? Vergleiche bei jeder Formel den Bereich, für den sie gilt, mit dem Bereich deiner Frage.
+#C   Forschen
+Am Ende stehen sechzehn Forschungsarbeiten. Zu jeder gibt es eine deutsche Kurzfassung. Die vollständigen Fachtexte mit Beweisen und Quellen folgen im englischen Original. Die Nummern der Artikel und der Kapitel sind voneinander unabhängig.
+#Was ist überliefert, was ist mein Anteil?
+Das Sieb des Eratosthenes, die Rechnung mit Restklassen und die Siebräder gehören zur klassischen Mathematik. Von mir stammen die Papierstreifen, der Automat, die Gitterdateien und die Sprache, mit der ich die Familien und Fenster beschreibe. Eigene Namen sind kein Anspruch auf Priorität.
+Die gesamte höhere Mathematik dieses Buches entstand in Zusammenarbeit mit KI. Claude wirkte an frühen Entwürfen mit. ChatGPT half bei der Entwicklung der Beweise, beim Schreiben und Übersetzen sowie bei Abbildungen und Kontrollrechnungen. Eine unabhängige fachliche Begutachtung der Forschungsartikel steht aus.
+@1|Der Automat
+>Shift (S), Expand (X), Filter (F) bedeuten Weiterrücken, Kopieren und Streichen. In dieser Reihenfolge verändert der Automat sein Band.
+Ein gewöhnliches Sieb auf Papier beginnt oft mit einer Entscheidung. Bis zu welcher Zahl wollen wir suchen? Bei meinem Automaten können wir nach jedem Schritt entscheiden, ob wir noch einen weiteren ausführen. Die nächste zu prüfende Zahl und die Information für ihre Einordnung liegen schon vor.
+#Zwei Register und ein kreisförmiges Band
+Das Zählregister N sagt, welche Zahl gerade an der Reihe ist. Im Ausgaberegister E steht das Urteil für diese Zahl. Die 1 erhält den eigenen Eintrag ONE. Für eine Primzahl steht P, für eine zusammengesetzte Zahl M.
+Das Band CP enthält genau zwei Zeichen. L bedeutet, dass die bisherigen Filter die Stelle frei gelassen haben. Ein M markiert eine bereits getroffene Stelle. Die Zahlen über den Kästchen in unseren Zeichnungen dienen der Orientierung. Der Automat braucht dafür kein zweites Zahlenband.
+!head
+Die Zeichnung zeigt den Zustand nach Schritt 4. Am Kopf steht das L der 5. Vor jeder Veränderung des Bandes liest der Automat dieses Zeichen und gibt für die 5 ein P aus. Weiter hinten steht auch bei 7 ein L. Dort steht die Entscheidung noch aus.
+#Warum der Kopf entscheiden darf
+Wäre die Zahl am Kopf zusammengesetzt, hätte sie einen kleineren Primteiler. Dieser wäre schon an der Reihe gewesen und hätte sie markiert. Eine Primzahl dagegen hat keinen solchen Teiler. Damit erklärt sich, warum ein L gerade am Kopf genügt, um den nächsten Primfilter auszulösen.
+@|Drei Spuren durch vier Zustände
+!alt1
+Lies links die Zustände und rechts die Schritte, aus denen sie entstehen. Folge dem gelben Pfeil vom ersten M der dritten Zeile zur Ausgabe für 4. Warum genügt bei der 4 schon die Verschiebung?
+@|Die ersten vier Schritte
+Wir beginnen bei der 1. Es gibt noch keinen Primfilter. Ein einziges L genügt, um die unbegrenzte Folge freier Stellen darzustellen. Wie bei einem umlaufenden Band folgt nach dem letzten Kästchen wieder das erste.
+|Schritt|Ausgabe|Zahlen auf dem Band danach|CP danach
+|1|ONE|2|L
+|2|P|3, 4|L M
+|3|P|4, 5, 6, 7, 8, 9|M L M L M M
+|4|M|5, 6, 7, 8, 9, 10|L M L M M M
+#Die 2 macht aus einer Zelle zwei
+Für die 2 lesen wir L. Beim Weiterrücken eines Bandes mit nur einer Zelle bleibt das Zeichen gleich. Es gehört jetzt zur 3. Wir stellen zwei Kopien nebeneinander und streichen die 4. Das Ergebnis L M beschreibt im Wechsel ungerade und gerade Zahlen.
+#Die 3 macht aus zwei Zellen sechs
+Am Kopf steht L für die 3. Nach dem Weiterrücken liegt M L vor uns. Die drei Kopien ergeben M L M L M L. Der Dreierfilter besucht 6 und 9. Die 6 ist bereits markiert, die 9 verliert ihr L. In der Tabelle lässt sich das letzte Zeichen vor und nach dem Filter vergleichen.
+#Die 4 lässt die Länge unverändert
+Am Kopf steht M. Der Automat rückt um eine Stelle weiter. Das vordere M wandert nach hinten und gehört dort zur 10. Bei einer zusammengesetzten Zahl entfallen Kopieren und Streichen. Genau dadurch steuern die bisherigen Markierungen das künftige Wachstum des Bandes.
+>Wer den nächsten Schritt selbst zeichnen möchte, schreibt jetzt L M L M M M auf sechs kleine Karten und legt sie in dieser Reihenfolge vor sich.
+@|Der Spielstein und der Lesekopf
+!alt2
+Der Spielstein steht bei der gerade verarbeiteten Zahl. Rechts daneben liegt das Band nach dem Schritt. Bei 4 wandert nur der Anfang weiter.
+#Die gleiche Bewegung auf dem Ring
+!alt3
+CP[1] bezeichnet hier die erste Zelle. Pfeil 1 zeigt die Drehung, Pfeil 2 den neuen Lesebeginn beim L der 5. Das M der 4 steht jetzt am Ende.
+!neuRing
+@|Ein Streifen aus dem Jahr 2007
+Als ich im Januar 2007 mein erstes Manuskript schrieb, hatte ich bereits eine Möglichkeit gefunden, die Rechnung in einem Bild festzuhalten. Die Abbildung zeigt das Beispiel E5 auf Seite 12 der damaligen Arbeit „On the nature of prime numbers“.
+!historisch
+#Eine Spur verfolgen
+Lege ein Lineal an eine Zeile und verdecke alles darunter. Woran würdest du erkennen, dass der nächste Schritt eine neue Primzahl verarbeitet? Versuche zuerst, die Breite vorherzusagen. Unterscheide dann eine Kopie des bisherigen Musters von einer neu gesetzten Markierung.
+#Die heutige Lesart
+Unser Band beginnt nach Schritt n bei n + 1. Wenn du zwei Zeilen vergleichst, suche dieselbe Zahl in beiden. Der erste Platz einer Zeile bezeichnet im nächsten Schritt schon eine andere Zahl. Am einfachsten lässt sich das bei der 4 prüfen, weil dort kein neuer Primfilter die Beobachtung stört.
+>Im nächsten Beispiel kannst du die Zeichnung beiseitelegen. Sechs Karten und fünf Kopien genügen für den ganzen Schritt.
+@|Der Schritt von 6 auf 30 Stellen
+Die 5 ist als Primzahl erkannt. Auf dem Tisch liegen noch die sechs Karten des vorigen Schritts. Beim Weiterrücken wandert eine Karte ans Ende und erhält dort eine neue Zahl.
+#1   Weiterrücken
+Die erste Karte wandert ans Ende. Vor uns liegen jetzt die Plätze 6 bis 11 mit den Zeichen M L M M M L. Das L der alten Kopfkarte gehört zur 11. Die 5 selbst ist bereits im Ausgaberegister erfasst.
+#2   Kopieren
+Wir legen insgesamt fünf Exemplare dieses gedrehten Wortes aus. Die erste Reihe zählt mit. In der Zeichnung liest man nach jeder Reihe am linken Rand der nächsten weiter.
+!five
+#3   Streichen
+Der Filter besucht 10, 15, 20, 25, 30 und 35. Vier dieser Zahlen trugen schon ein M. Nur bei 25 und 35 wird aus einem L ein M. Von zehn freien Stellen bleiben acht. Wer die Karten wieder zu einem Ring schließt, hat jetzt die Periode für die Filter 2, 3 und 5 in der Hand.
+>Ein Filterbesuch und eine Änderung des Zeichens sind zwei verschiedene Ereignisse. Dieser kleine Unterschied wird im Multiplex-Sieb wichtig.
+@|Wie das Band seine Regeln wählt
+Bei jedem Schritt n ab 2 lesen wir zunächst den Kopf des bisherigen Bandes. Dann beginnt die Aktualisierung. S steht für das Weiterrücken, X für das Kopieren und F für das Streichen. Die Pfeile geben die zeitliche Reihenfolge an.
+=Bei P       S  →  X  →  F                  Bei M       S
+Ein Primschritt p macht aus einer Periode der Länge W eine der Länge p mal W. Das neue Band beschreibt die Zahlen von p + 1 bis p + pW. Der Filter beginnt bei der Zahl 2p, also beim p-ten Kästchen. In der wiederholten Periode trifft er genau die Vielfachen von p.
+#Ein zweiter Blick auf das Ergebnis
+Multipliziert man alle Primzahlen bis einschließlich n, erhält man die Breite W. Dafür schreiben wir n# und lesen „n Primorial“. Eine Zahl x rechts von der gerade verarbeiteten Zahl bleibt frei, wenn sie mit W keinen Primteiler gemeinsam hat.
+=L bei x > n    ⇔    ggT(x, n#) = 1
+Diese Formel ist eine Prüfmöglichkeit. Das Programm kann die Zeichen durch Weiterrücken, Kopieren und Streichen erzeugen. Es muss dazu weder eine Liste künftiger Primzahlen kennen noch für jede Zelle den größten gemeinsamen Teiler berechnen.
+#Was heißt S-adisch?
+Man kann ein langes Wort beschreiben, indem man angibt, nach welchen Regeln es aus früheren Wörtern entsteht. Hier ändern sich die Regeln mit der Stufe. Die 5 verlangt fünf Kopien, die 7 sieben. Welche Regel als Nächstes wirkt, ergibt sich aus dem Band. Dafür benutzt das Manuskript die Begriffe „nichtstationär“ und „endogen“.
+Für die Buchstaben im nächsten Kapitel lässt sich die Zahl der Nachkommen mit einer kleinen Tabelle beschreiben. Ihre Reihenfolge auf dem Band hängt zusätzlich davon ab, wo der neue Filter zum ersten Mal trifft.
+@|Die Breite springt bei Primzahlen
+!alt4
+Die alte Kurve verbindet Messpunkte an Primzahlen. Ihre beiden Achsen sind logarithmisch geteilt. Zwischen der 7 und der 11 liegen die Stufen 8, 9 und 10. Die Verbindungslinie lässt offen, was in diesen Schritten geschieht.
+#Jede ganze Stufe von 1 bis 30
+!neuBreite
+Die Treppe zeigt die tatsächliche Breite nach jedem Schritt. Die Breite bleibt bis zum nächsten Primschritt konstant. Die Höhe eines Sprungs entspricht dem Logarithmus der neuen Primzahl. Von 23 bis 28 bleibt die Breite bei 223 092 870. Die 29 hebt sie auf 6 469 693 230.
+@2|Vier Buchstaben und ihre Kinder
+Nach den Filtern 2 und 3 kann ein Primzwilling oberhalb von 3 nur um ein Vielfaches von sechs herum liegen. Denn seine Mitte ist gerade und von drei aufeinanderfolgenden Zahlen muss eine durch drei teilbar sein. Bei zwei Primzahlen größer als drei bleibt dafür nur die Mitte.
+Wir beginnen darum jeden Sechserblock bei einer Zahl der Form 6k − 1. Seine erste und seine dritte Stelle bilden das gesuchte Paar. Die anderen vier Plätze sind durch 2 oder 3 bereits markiert.
+!letters
+#Wo die Buchstaben beginnen
+Nach Schritt 4 liegt der erste vollständige Buchstabe a genau am Bandanfang. Nach Schritt 5 beginnt das Band dagegen bei 6. Um die Buchstaben wieder zu lesen, gehen wir bis zur 11. Am Ende hilft die zyklische Fortsetzung. Ein Buchstabe darf die Naht des Ringes überqueren.
+|Anfang|Paar|nach Filter 5|Buchstabe
+|11|11 und 13|beide frei|a
+|17|17 und 19|beide frei|a
+|23|23 und 25|rechts getroffen|b
+|29|29 und 31|beide frei|a
+|35|35 und 37|links getroffen|c
+Das erste Wort der Breite 30 lautet in dieser Ausrichtung a a b a c. Als Kontrolle zählen wir die L. Drei a tragen je zwei, b und c je eines. Es sind wieder die acht freien Stellen aus Kapitel I.
+@|Ein L kann Enkel haben
+„Natürlich verschwinden L’s, aber bevor sie verschwinden, machen sie Kinder und bevor die verschwinden, machen sie Enkel.“ So habe ich beschrieben, was ich mit einem unendlichen L-Pfad meine. Dazu muss man genau festhalten, was von der Mutter auf die Kinder übergeht.
+#Die Familie der 5
+Nehmen wir alle Zahlen, die beim Teilen durch 6 den Rest 5 lassen. In der nächsten Periode gibt es dafür fünf Vertreter. Wir schreiben hier die Reste ab 1 auf, unabhängig davon, wo der Kopf des Automaten gerade steht.
+!tree
+Die 5 in der Zeichnung bezeichnet eine Restklasse. Im wirklichen Band nach Schritt 5 steht für diese Klasse die 35. Sie wird ebenso getroffen wie jedes andere Vielfache von 5 in dieser Klasse. Die 11, 17, 23 und 29 haben jeweils weiterführende Zweige.
+#Warum immer ein Weg offen bleibt
+Bei einer neuen Primzahl q läuft eine alte freie Klasse durch q mögliche Kinder. Die Zahlen liegen jeweils eine alte Bandbreite auseinander. Weil diese Breite noch keinen Faktor q enthält, treffen die Kinder jeden Rest modulo q genau einmal. Ein Kind geht verloren, q − 1 bleiben.
+Für ein freies Paar gibt es zwei verbotene Reste. Ab q = 5 bleiben damit q − 2 Kinder. Man kann auf jeder weiteren Stufe eines auswählen und so eine unendliche Folge verträglicher Reste bilden.
+>Die Familie kann unbegrenzt weiterwachsen. Ob eines ihrer Kinder zur richtigen Zeit vorn im Band steht, ist eine zusätzliche Frage.
+@|Was eine ganze Periode verrät
+Für jedes a wird in genau einer Kopie die linke Seite gestrichen und in genau einer anderen die rechte. Die beiden Treffer können nicht in dieselbe Kopie fallen, weil die neue Primzahl q den Abstand zwei nicht teilt. Ein b oder c hat nur noch eine freie Seite. Ein d hat keine.
+|Elternzeichen|Kinder a|Kinder b|Kinder c|Kinder d
+|a|q − 2|1|1|0
+|b|0|q − 1|0|1
+|c|0|0|q − 1|1
+|d|0|0|0|q
+#Ein Schritt zum Nachrechnen
+Wenden wir die Tabelle auf a a b a c an. Bei q = 7 liefern die drei a zusammen 15 a, drei b und drei c. Aus dem alten b kommen sechs b und ein d dazu, aus dem c sechs c und ein d. Das ergibt 15 + 9 + 9 + 2 = 35 Buchstaben. Mit sechs Stellen pro Buchstabe ist das Band 210 Stellen lang.
+!bars
+Die Zahl der a wächst von Stufe zu Stufe, während ihr Anteil sinkt. Bei jeder Primzahl q ab 5 wird der Anteil mit (q − 2)/q multipliziert. Wer die Dichte pro möglicher Startzahl wissen will, muss den Anteil unter den Buchstaben noch durch sechs teilen.
+#Eine Grenze der Tabelle
+Vertauscht man die Buchstaben auf dem Ring, bleiben alle vier Summen gleich. Ein kurzes Lesefenster kann danach völlig anders aussehen. Wir müssen also auch die Orte der Buchstaben aufbewahren. Einen Weg dazu bieten die Gitter.
+@|Welche Kinder ihr Zeichen behalten
+!alt5
+Das alte Pfeilbild lässt sich als Karte der Zeichenwechsel lesen. Verliert a die rechte Seite, entsteht b. Verliert es die linke, entsteht c. Von beiden führt ein weiterer Verlust zu d. In einem einzigen Primschritt ab 5 ist der direkte Sprung von a nach d unmöglich.
+#Ein vollständiger Übergang beim Filter 7
+!neuKinder
+Jede Zeile enthält sieben Kinder. Wir haben sie nach ihrem Zeichen sortiert. Der Rahmen markiert die Kinder, die ihr Elternzeichen behalten. Beim a sind es fünf, beim b und c jeweils sechs und beim d alle sieben. Das erklärt die Diagonale der Übergangsmatrix im zweiten Teil.
+>Die Pfeile im alten Bild beantworten die Frage, was sich ändern kann. Die neue Tafel zählt zusätzlich, was beim Kopieren gleich bleibt.
+@3|Die Multiplikationsgitter
+In der kleinsten Gitterdatei stehen drei Zeilen. Man kann sie lesen, ohne ein Programm zu starten. Je zwei Zahlen werden miteinander multipliziert. Die vierte Zahl weist dem Produkt seine Spalte im Gitter zu.
+|Faktor links|Faktor rechts|Produkt|Spalte bei Breite 6
+|5|5|25|7
+|5|7|35|5
+|7|7|49|7
+Warum steht bei der 25 eine 7? Von 25 aus gehen wir dreimal sechs Schritte zurück und landen bei 7. Die Spaltenüberschrift bezeichnet einen Vertreter. Eine 1 hätte denselben Rest bei Division durch 6. Die 7 passt zur aktiven Folge 5, 7 auf dem Band.
+#Drei Paare teilen sich zwei Spalten
+Bei Breite 30 suchen wir die drei a aus Kapitel II. Alle drei stehen in der Datei 30_5.txt. Die erste Zahl ist der Start des Paars. Die letzte Zahl gehört zum Produkt. Wer beide verwechselt, verliert schon hier einen Zweig.
+|Zeile|Paar|Produkt|Produktspalte
+|5|11 und 13|143|23
+|11|17 und 19|323|23
+|16|29 und 31|899|29
+Die Differenz zwischen 323 und 143 beträgt 180, also sechs ganze Bandbreiten. Vom Rest allein aus kann man nicht entscheiden, welches Paar gemeint war. Das vollständige Produkt bewahrt mehr Information.
+>Eine Spalte beantwortet die Frage, wo eine Zahl im wiederholten Gitter steht. Die Zeile kann uns zusätzlich verraten, wie die Zahl entstanden ist.
+@|Das verborgene Paar
+In der Datei 210_5_23.txt steht in Zeile 136 ein auffälliges Produkt. Auf der folgenden Stufe findet man dieselbe Zahl in Zeile 10 der Datei 2310_5_23_83.txt. Wer dort nach zwei Faktoren mit Abstand zwei sucht, geht an ihr vorbei.
+!product
+#Von der Mitte aus lesen
+Nennen wir die Mitte des gesuchten Paars u. Seine beiden Seiten sind um eins kleiner und um eins größer. Multiplizieren wir sie aus, heben sich die beiden linearen Terme auf. Darum genügt es, zum Produkt eins zu addieren und nach einem Quadrat zu fragen.
+=(u − 1)(u + 1) = u² − 1
+Hier ergibt die Rechnung 28 223 + 1 = 28 224 = 168². Also müssen die beiden positiven Zahlen im Abstand zwei die 167 und die 169 sein. Eine zweite positive Mitte ist unmöglich. Die andere Zeile ist ebenso richtig, denn 169 = 13 × 13 und 167 × 13 = 2 171.
+#Wann scheidet das Paar aus?
+Bei Breite 2 310 sind die Primzahlen bis 11 beteiligt. Sie lassen 167 und 169 in Ruhe. Der nächste Filter ist die 13. Er trifft die 169, während die 167 frei bleibt. Aus a wird b. Das Paar hat sich im Gitter eindeutig zurückgewinnen lassen, und doch enthält es eine Quadratzahl.
+>Zum Nachspielen eignet sich 899. Welches Quadrat liegt unmittelbar darüber? Seine Wurzel ist die Mitte des letzten Paars auf der vorigen Seite.
+@|Was in den 539 Dateien steckt
+Für jede Breite W wählen wir die zugehörige letzte Primzahl p. Im Bereich p < x ≤ p + W suchen wir sämtliche Starts, für die beide Seiten mit W teilerfremd sind. Das liefert eine Vergleichsliste direkt aus der Bandregel, unabhängig von den gespeicherten Faktoren.
+Danach lesen wir jede Datenzeile zweimal im selben Durchgang. Zuerst vergleichen wir die beiden Faktoren. Dann führen wir die Quadratprobe am vollständigen Produkt aus. Beide Spalten der Tabelle zählen verschiedene Startwerte, keine mehrfachen Vorkommen.
+|Breite|Dateien|Zeilen|direkt|Quadratprobe|Soll
+|6|1|3|1|1|1
+|30|2|36|3|3|3
+|210|8|1 168|15|15|15
+|2 310|48|110 678|127|135|135
+|30 030|480|15 468 820|1 339|1 485|1 485
+#Was der Vergleich belegt
+Bei Breite 2 310 gewinnen wir acht Starts hinzu, bei 30 030 sind es 146. Für alle fünf Breiten stimmt die zurückgewonnene Menge exakt mit der Vergleichsliste überein. Jeder erwartete Start wurde auf seiner Stufe genau einmal gefunden.
+Über alle 15 580 705 Datenzeilen wurden außerdem die Multiplikation, die Zuordnung zur Produktspalte und deren Teilerfremdheit zur Breite geprüft. Wo der Dateiname einen Vorgänger angibt, stimmt der Rest mit dieser Vorgängerspalte überein.
+#Wie weit reicht das Ergebnis?
+Das ist eine vollständige Kontrolle der Paarstarts in den fünf vorliegenden Gittern. Für ein künftiges Gitter müsste man zusätzlich wissen, nach welcher Regel Produkte gespeichert werden. Die Quadratprobe kann ein gespeichertes Produkt erkennen. Sie kann ein fehlendes Produkt nicht ersetzen.
+@|Warum die Bäume anders wachsen
+Die beiden Paare 11 und 13 sowie 17 und 19 haben die Mitten 12 und 18. Auf einem Kreis mit 30 Plätzen liegen diese Mitten gleich weit von null entfernt, die eine rechts, die andere links. Beim Quadrieren verschwindet das Vorzeichen.
+=12² − 1 ≡ 18² − 1 ≡ 23    (mod 30)
+#Zählen an einer neuen Primzahl
+Betrachten wir die möglichen Mitten bei einer ungeraden Primzahl q. Die Reste 1 und −1 scheiden aus, weil dann eine Seite durch q teilbar ist. Von q Resten bleiben q − 2. Die Mitte null zählt einzeln. Alle anderen erlaubten Mitten bilden Paare mit ihrem Gegenstück.
+Zwei Quadrate sind modulo q genau dann gleich, wenn q die Differenz oder die Summe ihrer Wurzeln teilt. Das folgt durch Ausklammern der Differenz der Quadrate und die Primzahleigenschaft von q. Weitere Zusammenlegungen gibt es hier also nicht.
+=1 + (q − 3)/2 = (q − 1)/2
+|Breite|Startspalten|Produktspalten|neuer Faktor im Produktbaum
+|6|1|1|Ausgangspunkt
+|30|3|2|2
+|210|15|6|3
+|2 310|135|30|5
+|30 030|1 485|180|6
+Der chinesische Restsatz erlaubt uns, die Entscheidungen bei verschiedenen Primzahlen zu kombinieren. Deshalb multiplizieren sich die Anzahlen. Bei Breite 30 030 gibt es für die Starts schon mehr als achtmal so viele Möglichkeiten wie für die Produktreste.
+>Eine volle Produktzahl kann das Paar eindeutig festlegen. Beim Übergang zum Rest gehen die Vorzeichen der Mitte an den einzelnen Primzahlen verloren.
+@4|Die Hüllkurven
+Was wird aus den Spalten, die beim Streichen verschwinden? Im Band genügt ein M. In meinen früheren Arbeiten stehen hinter den Spalten lineare Gleichungen. Mit ihnen können wir den ausgeschiedenen Zahlen weiter folgen.
+#Zwei Folgen aus dem ersten Band
+Nach der 3 liegen die freien Zahlen auf den Folgen 5 + 6t und 7 + 6t. Dabei durchläuft t die Werte 0, 1, 2 und so weiter. Legen wir jeweils fünf aufeinanderfolgende Werte einer Folge untereinander, teilt der Filter 5 jede alte Spalte in fünf neue.
+|Alte Folge|Fünf Vertreter vor der Streichung|Getroffen
+|5 + 6t|5, 11, 17, 23, 29|5, ab 35 fortgesetzt
+|7 + 6t|7, 13, 19, 25, 31|25, ab 55 fortgesetzt
+Die 5 selbst wurde als Primzahl ausgegeben. Die erste zusammengesetzte Zahl ihrer getroffenen Klasse ist 35. In der zweiten Folge ist es 25. Die beiden gestrichenen Folgen beginnen damit genau bei den zwei Stellen, die im ersten Kapitel ihre Farbe wechseln.
+=25 + 30t                 35 + 30t
+#Was alle diese Zahlen gemeinsam haben
+Teilen wir durch 5, bleiben 5 + 6t und 7 + 6t übrig. Beide Folgen meiden die Teiler 2 und 3. Jede Zahl der beiden gestrichenen Folgen hat also den kleinsten Primteiler 5. Umgekehrt muss bei jeder zusammengesetzten Zahl mit kleinstem Primteiler 5 der Restfaktor in einer dieser beiden Folgen liegen.
+Die Hüllkurve gibt uns deshalb eine exakte Auskunft über den ersten Primfaktor. Wie viele weitere Primfaktoren noch in der Zahl stecken, ist die nächste Frage.
+@|Wie aus dem Band Spalten werden
+Wer nach rechts liest, folgt den natürlichen Zahlen. Wer nach unten liest, folgt einer Restklasse. Die grauen Spalten enthalten bereits gestrichene Vielfache. Besonders aufschlussreich ist der Weg der 35.
+!alt6
+#Ein Lesetest mit der 35
+Oben in der Mitte beginnt eine freie Spalte mit 5. Darunter stehen 11, 17, 23, 29 und 35. Nach Schritt 4 beginnt die Folge im rechten Bild immer noch bei 5. Sie steht jetzt ganz links.
+Beim Schritt 5 rückt das Band weiter. Es folgen fünf Kopien des gedrehten Musters nebeneinander. Der Filter 5 trifft die 35. Unten steht sie am rechten Rand einer grauen Spalte, direkt über der 65.
+@|Eine Spalte verzweigt sich
+Wie liest man die Nachkommen eines einzigen L, ohne den ganzen Ring neu zu zeichnen? Wir nehmen nur die alte Spalte mit Kopf 5 aus der vorigen Tafel. Vor dem Fünferfilter kommen wir in dieser Spalte mit jedem Schritt um sechs weiter.
+!neuSpalte
+#Zwei Richtungen, zwei Schrittweiten
+Die Zeilen liest man von links nach rechts. Von einem Feld zum nächsten steigen die Zahlen um sechs. Nach dem letzten Feld geht die Folge links in der nächsten Zeile weiter. Wer dagegen in derselben Spalte bleibt, geht fünf dieser Schritte auf einmal. Die neue Schrittweite ist 30.
+Die 5 war am Kopf frei und ist bereits ausgegeben. Ihre weiteren Vertreter 35, 65 und 95 werden markiert. In den übrigen vier Spalten bleibt vorerst alles frei. Dort steht auch die 77. Der nächste Primfilter wird sie treffen.
+=77 = 17 + 2 · 30 = 7 · 11
+Das Beispiel zeigt, wie die Elternklasse erhalten bleibt, obwohl einzelne Kinder später ausscheiden. Die 77 gehört zur Familie der 5 modulo 6 und innerhalb dieser Familie zur Klasse 17 modulo 30. Ihr erster Treffer kommt bei 7.
+@|Wo die Semiprimzahlen liegen
+Eine Semiprimzahl ist das Produkt von genau zwei Primzahlen. Die beiden dürfen gleich sein. 25 zählt also ebenso wie 35. Schauen wir, wie lange die beiden gestrichenen Folgen nur Semiprimzahlen liefern.
+|Folge|Erste Zahl|Zweite|Dritte|Vierte|Fünfte
+|25 + 30t|25|55|85|115|145
+|35 + 30t|35|65|95|125|155
+Bei 125 geschieht etwas Neues. Nach dem Abteilen der 5 bleibt 25 übrig. Der Restfaktor ist selbst zusammengesetzt. Auch 175 = 5 × 5 × 7 liegt in einer der beiden Folgen. Dort wäre ein Test, der nur verschiedene Primteiler zählt, besonders leicht zu täuschen.
+#Die Grenze lässt sich beweisen
+Sei p der kleinste Primteiler einer zusammengesetzten Zahl m. Dann ist m = p mal r mit r mindestens p. Wäre r zusammengesetzt, müssten beide Faktoren einer echten Zerlegung mindestens p sein. Damit wäre r mindestens p² und m mindestens p³.
+=p² ≤ m < p³    und kleinster Primteiler p    ⇒    m ist semiprim
+Bei p³ selbst ist die Grenze erreicht. Dahinter können weiterhin Semiprimzahlen liegen, etwa 145 = 5 × 29. Die Grenze bezeichnet das Ende der Garantie.
+#Die Antwort auf die ursprüngliche Frage
+Jede Semiprimzahl liegt in der beim kleinsten Primfaktor gestrichenen Familie, sofern wir alle Primstufen berücksichtigen. Dazu gehören auch die frühen Filter 2 und 3. In der Gesamtheit der gestrichenen Familien liegen ebenso Zahlen mit drei oder mehr Faktoren.
+>Die nächste Verfeinerung ist naheliegend. Wir behalten den ersten Faktor im Gedächtnis und betrachten den Restfaktor erneut. Bei 175 treffen wir so ein zweites Mal auf die 5.
+@5|Das Multiplex-Sieb
+Ein M bleibt ein M, auch wenn weitere Filter dieselbe Zelle besuchen. Das Multiplex-Sieb zählt solche Besuche auf mehreren Bändern. So kann man später Fragen stellen, für die ein einziges Ja oder Nein nicht genügt.
+#Drei Zähler am Kopf
+Im Modell des fünften Artikels zählt A die verschiedenen Primteiler, deren Filter schon aktiv sind. B zählt quadratfreie Basen d größer als 1, für die d² die Zahl teilt. Quadratfrei heißt, dass kein Primquadrat in d steckt. C zählt alle Basen d größer als 1, deren Kubus die Zahl teilt.
+|Zahl|Zerlegung|A|B|C
+|13|13|0|0|0
+|25|5 × 5|1|1|0
+|35|5 × 7|2|0|0
+|125|5 × 5 × 5|1|1|1
+|175|5 × 5 × 7|2|1|0
+Die Tabelle gilt beim Lesen des Kopfes vor dem eigenen Filter. Darum hat die Primzahl 13 den Zähler A = 0. Bei der 35 ist der Unterschied zwischen Zwischenstand und Abschluss wichtig. Gleich nach dem Filter 5 kennt das Sieb erst einen Teiler. Wenn die 35 selbst am Kopf steht, kennt es beide.
+#Zwei Wege zur Semiprimzahl
+Bei zwei verschiedenen Primteilern darf kein Quadrat dazukommen. Das ist der Fall A = 2 und B = 0. Bei nur einem Primteiler brauchen wir sein Quadrat, aber keinen Kubus. Dann gilt A = 1, B > 0 und C = 0. Für Zahlen ab 2 im vollständig erfassten Bereich reichen diese beiden Regeln aus.
+Die 175 scheitert an beiden Regeln. Gerade für solche Fälle lohnt es sich, die Geschichte eines M aufzuheben.
+@|Wie viel verrät ein Zähler?
+Die 12 und die 36 haben dieselben beiden Primteiler. Beide sind durch ein Quadrat teilbar, beide durch keinen Kubus größer als eins. Eine Anzeige mit bloßen Ja-Nein-Feldern würde sie hier zusammenfassen. Der Zähler B trennt sie.
+|Zahl|Primfaktoren|Basen mit Quadrat|B
+|12|2² × 3|2|1
+|36|2² × 3²|2, 3, 6|3
+Aus zwei Primzahlen, die mindestens doppelt vorkommen, lassen sich drei nichtleere Produkte ohne Wiederholung bilden. Darum zählt auch die Basis 6. Allgemein gilt bei h solchen Primzahlen die einfache Regel B + 1 = 2 hoch h. Die zusätzliche Eins steht für die leere Auswahl.
+#Wo die drei Zähler versagen
+Die 8 und die 16 haben beide den Stand (1, 1, 1). Die eine enthält drei Zweien, die andere vier. Groß-Omega zählt alle Primfaktoren mit Wiederholung. Die Liouville-Funktion ist +1 bei geradem Groß-Omega und −1 bei ungeradem. Schon dieses kleine Paar zeigt, warum drei Zähler für das Vorzeichen nicht immer genügen.
+Ein zusätzliches Register kann zählen, wie viele Primzahlen mindestens viermal vorkommen. Für 8 meldet es null, für 16 eins. Solche Schwellen lassen sich für weitere Exponenten einrichten. Addiert man die Anzahlen für alle Schwellen ab eins, erhält man Groß-Omega.
+#Was der fünfte Artikel untersucht
+Der Entwurf fragt, welche festen Zusatzschwellen zusammen mit A, B und C das vollständige Exponentenmuster bestimmen. Für Zahlen bis 1 500 000 gibt er unter den dort festgelegten Bedingungen zwölf als Minimum an. Das ist eine Aussage über den Informationsgehalt dieser Messungen. Sie sagt noch nichts darüber, wie oft zwei benachbarte Messungen gemeinsam Primzahlen anzeigen.
+@6|Das Buchstaben-Korsett
+Fünf Buchstaben nebeneinander füllen 30 Plätze. Wie viele verschiedene Wörter kann der Automat auf diesen Plätzen zeigen? Zunächst könnte man für jeden Buchstaben vier Möglichkeiten ansetzen. Aber derselbe Filter läuft quer durch alle fünf Buchstaben. Er bindet ihre Möglichkeiten aneinander.
+#Ein einziges Hindernis reicht
+Beginnen wir zur Orientierung mit einem Block von 1 bis 30 und seinen Verschiebungen um ganze Vielfache von 30. Acht Plätze überstehen die Filter bis 5. Wir schreiben unter jeden den Rest bei Division durch 7.
+!seven
+Alle sieben Reste sind vertreten. Verschieben wir den Block um 30, erhöhen sich alle Reste um zwei, zyklisch gerechnet. Wieder kommen alle sieben vor. Deshalb muss der Filter 7 mindestens einen dieser acht Plätze treffen, wo immer wir den Block hinlegen.
+#Einmal sichtbar oder dauerhaft möglich?
+Das Muster mit allen acht L gibt es bereits nach Schritt 5. Ab Schritt 7 verschwindet es. Eine Auswahl von Stellen heißt zulässig, wenn sie bei jeder Primzahl mindestens eine Restklasse frei lässt. Das volle Muster ist also vorübergehend sichtbar und unzulässig.
+Von den 256 Auswahlen sind genau drei unzulässig. Nur der Rest 1 kommt doppelt vor. Wir können einen seiner beiden Vertreter entfernen und decken immer noch alle Reste ab. Entfernen wir beide oder einen anderen Rest, entsteht eine Lücke. Größere Primzahlen können acht Stellen ohnehin nicht vollständig abdecken.
+>253 Auswahlen sind zulässig. Zusammen mit dem frühen vollen Muster ergeben sich 254 jemals sichtbare Wörter. Vor der 7 sind alle acht Plätze offen. Ab der 7 muss eine ganze Restklasse fehlen. Deshalb erscheinen die beiden Auswahlen, bei denen nur einer der zwei Vertreter fehlt, zu keinem Zeitpunkt.
+@|Der Anfang gehört zur Frage
+Die erste Zeichnung des Korsetts begann bei 1. Für fünf ganze Buchstaben des Automaten brauchen wir einen Anfang bei 5 modulo 6. Innerhalb einer Breite von 30 gibt es dafür fünf Möglichkeiten. Je nach Schnitt landet ein anderer Teil des Musters rechts vom Rand.
+|Anfang mod 30|kein a|ein a|zwei a|drei a|gesamt
+|5|108|108|34|3|253
+|11|108|108|36|4|256
+|17|108|108|36|4|256
+|23|108|108|36|4|256
+|29|108|108|34|3|253
+#Wie man die Tabelle liest
+Bei Anfang 11 gibt es vier zulässige Wörter mit drei a. Das heißt weder, dass alle vier gleich häufig vorkommen, noch, dass sie gerade im nächsten kurzen Bandabschnitt zu sehen sein müssen. Die Tabelle zählt Möglichkeiten. Sie enthält keine Annahme über ihre Häufigkeit.
+#Warum zulässige Wörter auftreten können
+Für jeden freien Platz, den wir gezielt löschen möchten, wählen wir eine andere Primzahl größer als die Blockbreite. Ein solcher Filter trifft im Block höchstens eine Stelle. Für die übrigen neuen Primzahlen wählen wir jeweils eine Lage, die alle gewünschten L verschont. Genau dies erlaubt die Zulässigkeit.
+Der chinesische Restsatz liefert eine gemeinsame Verschiebung um ganze Blockbreiten. Der passende Block kann sehr weit entfernt liegen. Für eine spätere Stufe darf er erneut an anderer Stelle liegen.
+Bei Breite 210 und Anfang 1 zählt Artikel II genau 110 753 692 790 278 zulässige Auswahlen. Die Archivstudie findet zusätzlich 8 518 vorübergehende Muster. Hier wird der Unterschied zwischen einem möglichen Wort und seinem Erscheinungsort besonders deutlich.
+@7|Die Stabilitätszone
+Ein Kandidat, der weit hinten auf dem Band steht, kann morgen gestrichen werden. Wie weit reicht der Bereich, in dem wir uns schon heute auf jedes L verlassen können?
+=SZ(n) = [n + 1, 2n − 1]
+Nehmen wir eine zusammengesetzte Zahl in diesem Bereich. Ein echter Primteiler ist höchstens halb so groß wie die Zahl und deshalb kleiner als n. Er hat die Stelle bereits getroffen. Umgekehrt kann ein künftiger Primfilter frühestens beim Doppelten seiner Primzahl ein neues M setzen. Damit sind die Urteile in der Zone sicher.
+!zone
+#Ein Beispiel bei n = 17
+In der Zone von 18 bis 33 sind 19, 23, 29 und 31 frei. Die 19 gehört zu einem Primzwilling mit 17. Dessen linke Seite liegt aber schon außerhalb. Die 23 hat rechts die 25 als Nachbarin im Abstand zwei. So bleibt ein vollständig enthaltenes Paar, nämlich 29 und 31.
+#Zwei Seiten oder sechs Stellen?
+Der Buchstabe ab 29 reicht bis 34 und ragt damit über den Rand hinaus. Für die Primzwillingsfrage zählen wir das Paar dennoch. Wer vollständige Sechserwörter untersucht, muss es hier auslassen. Beide Zählungen sind sinnvoll, wenn die Randregel feststeht.
+>Im Folgenden zählt Z(n) nur Paare, deren beide Seiten in der Zone liegen. Der kleinste zulässige Start ist n + 1, der größte 2n − 3.
+@|Wie ein Paar ins Fenster kommt
+Die Zahlen oben behalten ihren Platz. Von Zeile zu Zeile erhöht sich der Zähler um eins. Die blauen Felder reichen von n + 1 bis 2n − 1. Für die Zählung lesen wir nur die weißen L innerhalb dieser Felder.
+!alt7
+#Die 11 und die 13 bleiben in denselben Spalten
+Bei n = 6 liegt die 11 schon in der Zone. Die 13 ist rechts davon als freier Kandidat sichtbar. Eine Zeile tiefer hat die blaue Fläche beide Zahlen erreicht. Von Zeile 7 bis einschließlich Zeile 10 stehen beide gemeinsam im Blau. Bei Schritt 11 verlässt die 11 das Fenster.
+=7 ≤ n ≤ 10                    4 gemeinsame Stufen
+Der vollständige Buchstabe ab 11 reicht bis 16. Er passt erst ab Stufe 9 vollständig in die Zone. Je nach Fragestellung messen wir hier vier Stufen für das Paar oder zwei für das ganze Wort. Dieser Unterschied ist für die Auswertung wichtig.
+@|Fenster ohne Doppelzählung
+Ein Paar bleibt mehrere Schritte lang in der Stabilitätszone. Wer die täglichen Bestände addiert, zählt es mehrfach. Wir können stattdessen bestimmte Stufen auswählen. Dafür stellen wir zuerst die Mitten der Paare in den Vordergrund.
+|Stufe|Zone|Mögliche Mitten in Sechserschritten|Paare
+|11|12 bis 21|18|1
+|17|18 bis 33|24, 30|1
+|29|30 bis 57|36 bis 54|1
+|53|54 bis 105|60 bis 102|3
+|101|102 bis 201|108 bis 198|6
+|197|198 bis 393|204 bis 390|6
+|389|390 bis 777|396 bis 774|9
+#Warum diese Stufen zusammenpassen
+Schreiben wir n = 6j + 5. Eine Mitte 6k passt genau dann mit beiden Nachbarn in die Zone, wenn 6k − 1 mindestens n + 1 und 6k + 1 höchstens 2n − 1 ist. Für ganzzahlige k ergibt das die folgenden Grenzen.
+=j + 2 ≤ k ≤ 2j + 1
+Verdoppeln wir j, beginnt die nächste Liste bei 2j + 2. Sie schließt exakt an. Mit j = 1, 2, 4, 8 und so weiter erhalten wir die Stufen der Tabelle. Im Automaten lautet dieselbe Vorschrift „verdopple die Stufe und ziehe fünf ab“.
+#Was wir gewonnen haben
+Ab dem Paar 17 und 19 wird jeder Primzwilling in diesen ausgewählten Fenstern genau einmal erfasst. Die Zahlenintervalle überlappen sich ein wenig, die Listen der Mitten bleiben getrennt. Es würde genügen, in unendlich vielen dieser Listen je ein wirkliches Paar zu finden. Nicht jede Liste müsste erfolgreich sein.
+@|Frozen Window
+Wie kann man die Stabilitätszone bis Schritt 250 000 verfolgen, wenn schon die Periode bei der 29 mehr als sechs Milliarden Stellen hat? Mein Versuch legt früh fest, wie weit rechts überhaupt noch eine Zahl gebraucht wird.
+!alt8
+#Was eingefroren wird
+Nach Schritt 18 hält der Automat eine volle Periode von 510 510 Stellen. Sie beginnt bei 19 und endet bei 510 528. Diese rechte Grenze bleibt fest. Der Kopf läuft weiter und jeder neue Primfilter streicht im verbleibenden Bereich seine Vielfachen. Der Inhalt verändert sich also weiterhin.
+!neuFenster
+Die letzte benötigte Zone endet bei 499 999. Rechts bleiben noch 10 529 Zahlen als Reserve. Die Abbildung des alten Versuchs verwendet eigene Kurzzeichen. Die Anweisung zum Anhalten betrifft das Kopieren der ganzen Periode. Lesen, Weiterrücken und Streichen im Ausschnitt gehen weiter.
+@|Die beiden oberen Kurven
+!alt9
+Die orange und die blaue Linie verdecken einander fast vollständig. Die schwarze Linie zählt die vollständigen Buchstaben a. Bei dieser Darstellung ist der Höhenunterschied der oberen Linien im Maßstab der viel größeren Bestände kaum zu sehen.
+#Ein Kontrollpunkt bei n = 250 000
+|a|b|c|d|Alle Wörter
+|1 977|7 780|7 760|24 149|41 666
+Die Zahlen beruhen auf einer neuen Rechnung mit der Randregel des Manuskripts. Der erste vollständige Block beginnt bei 250 001. Der letzte beginnt bei 499 991 und endet bei 499 996. Die letzten drei Stellen bleiben außerhalb der Wortzählung.
+>Die schwarze Linie kann Lücken am Anfang verdecken. Bei n = 17 gibt es ein vollständiges Primzahlpaar, aber kein vollständiges a. Aus der Grafik allein lässt sich kein lückenloses Auftreten ablesen.
+@|Wann liegt welche Seite vorn?
+Im Block b ist nur die linke Seite prim, im Block c nur die rechte. Ein a liefert auf jeder Seite eine Primzahl. Bilden wir die Differenz, fallen alle a heraus. Schon bei 250 000 wird die kleine Differenz 7 780 − 7 760 = 20 sichtbar.
+!neuRennen
+#Ein Vorzeichenwechsel hat eine konkrete Bedeutung
+Ein positiver Wert bedeutet mehr linke Primzahlen in den vollständigen Wörtern. Diese Zahlen haben Rest 5 modulo 6. Ein negativer Wert bedeutet mehr rechte Primzahlen mit Rest 1. Die äußeren Kurven zeigen die Spannweite je Gruppe. Die erste Gruppe umfasst die Stufen 1 000 bis 1 999, die letzte 249 000 bis 249 999.
+|Stufe|b|c|b − c
+|1 000|41|42|−1
+|10 000|382|376|6
+|100 000|3 252|3 267|−15
+|250 000|7 780|7 760|20
+Der Abstand der beiden Linien sagt uns damit etwas über die Verteilung einzelner Primzahlen. Wie oft beide Seiten gemeinsam überleben, ist aus dieser Differenz nicht ablesbar.
+@|Die Frage nach dem Skew
+Meine Frage nach einem permanenten Skew gegen den Buchstaben a betrifft eine ganz bestimmte Lage. Könnte das Band immer mehr a enthalten und der Bereich, in dem wir sie brauchen, trotzdem von irgendeinem Zeitpunkt an leer bleiben?
+#Das zweite Fenster
+Artikel III betrachtet den längeren Bereich Q von 2n bis n². Dort zählt er Starts x eines a. Die rechte Seite x + 2 darf über den Rand hinausragen. Überlebt eine Zahl größer als n alle Filter bis n und ist sie zusammengesetzt, muss sie mindestens (n + 1)² sein. Für n ab 2 ist selbst n² + 2 noch kleiner. Beide Seiten eines solchen a sind somit prim.
+=2n ≤ x ≤ n²    ⇔    √x ≤ n ≤ x/2
+Die rechte Schreibweise zeigt, auf welchen ganzzahligen Stufen ein gegebener Start im Fenster liegt. Jeder hinreichend große Primzwilling erscheint darin. Würde das Fenster ab einer Stufe für immer leer bleiben, gäbe es nur endlich viele Primzwillinge. Umgekehrt würde ein letztes Paar irgendwann links hinauswandern.
+#Die Verlockung des Durchschnitts
+Wir könnten den Ring bei einem zufälligen Platz aufschneiden und dort mit dem Lesen beginnen. Im Mittel sehen wir dann genau die Dichte der ganzen Periode. Der dritte Artikel untersucht sogar, wie viele Filterlagen man in einem solchen Zufallsmodell nachträglich verändern darf, ohne das typische Ergebnis wesentlich zu stören.
+Der wirkliche Automat hat eine festgelegte Lage. Jeder Primfilter trifft die wirklichen Vielfachen seiner Primzahl. Ein Satz, der für fast alle Lagen gilt, kann genau diese eine Lage auslassen. Das ist der Grund, weshalb auch ein sehr gutes Resultat über zufällige Verschiebungen die Frage des permanenten Skew offenlässt.
+>Ein einzelnes leeres Fenster wäre mit unendlich vielen Primzwillingen vereinbar. Entscheidend ist das Wort „permanent“.
+@8|Zweimal gestrichen
+Betrachten wir eine Liste möglicher Paare. Wir zählen, wie oft eine Seite zusammengesetzt ist. Zieht man diese Zahl von der Länge der Liste ab, passiert bei einem Paar mit zwei zusammengesetzten Seiten ein Fehler. Man hat ein einziges Paar zweimal abgezogen.
+|Beispiel|links|rechts|gezählte Verluste|Korrektur
+|11 und 13|prim|prim|0|0
+|23 und 25|prim|zusammengesetzt|1|0
+|35 und 37|zusammengesetzt|prim|1|0
+|119 und 121|zusammengesetzt|zusammengesetzt|2|1
+Alle vier Paare überstehen 2 und 3. Im letzten Paar steckt links 7 × 17, rechts 11 × 11. Die vier Zeilen enthalten zusammen vier zusammengesetzte Seiten. Wer nur vier von vier abzieht, findet keinen Primzwilling. Die Korrektur für die letzte Zeile bringt das erste Paar zurück.
+=T = N − H + C
+N ist die Zahl der vorgemerkten Paare, H die Zahl ihrer zusammengesetzten Seiten und C die Zahl der Paare mit zwei zusammengesetzten Seiten. T zählt die Primzwillinge in der Liste. Das C ist hier eine Paarzahl und hat eine andere Bedeutung als der Kubuszähler in Kapitel V.
+#Warum die Zuordnung zählt
+Nehmen wir zwei Paare, bei denen je eine Seite verloren geht, einmal links und einmal rechts. Vertauschen wir in Gedanken die rechten Seiten, können beide Verluste auf dieselbe Zeile fallen. Die andere Zeile bleibt ganz frei. Die Summen für links und rechts haben sich dabei überhaupt nicht geändert.
+Genau diese Information untersucht Artikel IV. Wie viel lässt sich noch garantieren, wenn die Zuordnung innerhalb kurzer Blöcke verloren geht?
+@|Eine untere Schranke
+Enthält ein Block zehn Kandidaten, davon vier mit einer zusammengesetzten linken und drei mit einer zusammengesetzten rechten Seite, dann sind mindestens drei Paare frei. Im ungünstigsten Fall verteilen sich die sieben Verluste auf sieben verschiedene Paare. Jeder nachgewiesene doppelte Verlust erhöht die Garantie um eins.
+#Ein größeres Rechenbeispiel
+Im Entwurf über die Hüllkurven laufen die Starts von knapp oberhalb X bis einschließlich 2X. Vorgesiebt wird bis zur Kubikwurzel aus 2X + 2. Drei größere Primfaktoren hätten schon ein zu großes Produkt. Jede verbliebene zusammengesetzte Seite ist deshalb semiprim.
+|X|Kandidaten N|Verluste H|Doppelt C|Zwillinge T
+|4 096|161|111|20|70
+|65 536|1 711|1 285|240|666
+|1 048 576|18 212|14 036|2 789|6 965
+|4 194 304|60 665|47 206|9 184|22 643
+In der letzten Zeile garantiert N − H bereits 13 459 Paare. Man kann doppelte Verluste nach den kleinsten Primteilern links und rechts gruppieren. Für jedes solche Teilerpaar gibt es eine arithmetische Folge möglicher Startplätze. Zählt man nur bestätigte doppelte Verluste aus Folgen mit mehr als vier Plätzen, gewinnt man 1 215 hinzu. Die Garantie steigt auf 14 674.
+#Was für einen Beweis fehlen würde
+Wir bräuchten für unbeschränkt große X eine Herleitung von C > H − N, die ohne Kenntnis der Primzwillinge auskommt. Die Tabelle bestätigt die Identität in endlichen Fenstern. Wer C aus der bereits bekannten Zahl T zurückrechnet, erhält dieselbe Identität und keinen unabhängigen Beweis.
+@|Was frühe Treffer vorhersagen
+Wenn die Lage eines Kindes verrät, wo seine Geschwister gestrichen wurden, wie weit reicht dann dieses Wissen? Die Untersuchung der elf Forschungsfragen enthält dafür zwei besonders aufschlussreiche Zahlen.
+|Start|Rest bei 5|Rest bei 7|Rest bei 11|Ergebnis
+|274 121|1|1|1|beide prim
+|318 011|1|1|1|beide zusammengesetzt
+Die frühen Filter sehen bei beiden Starts genau dieselben Reste. Rechts stehen jeweils die um zwei erhöhten Zahlen. Auch sie stimmen in allen drei Restangaben überein. Damit ist ausgeschlossen, dass allein diese drei Angaben in jedem Fall richtig entscheiden.
+#Entscheiden oder schätzen
+Eine schwächere Hoffnung wäre, mit den Resten wenigstens bessere Chancen angeben zu können. Dafür wurden 122 265 Kandidaten in vier Testfenstern ausgewertet. Das einfachste Modell gibt jedem Paar dieselbe geschätzte Chance. Weitere Modelle benutzen einzelne Reste, Kombinationen von zweien oder alle drei zusammen.
+|Modell|Unabhängige Größen|Mittlerer Fehler bei festem Training
+|Eine gemeinsame Rate|1|0,234493
+|Einzelne Filter|15|0,234823
+|Auch Zweierkombinationen|71|0,236273
+|Alle Restkombinationen|135|0,239302
+Gemessen wurde der mittlere quadratische Abstand zwischen Vorhersage und tatsächlichem Ergebnis null oder eins. Kleinere Werte sind besser. In diesem Versuch brachte die feinere Unterteilung keinen Gewinn. Die Testzahlen waren aus einer früheren Runde bekannt. Das begrenzt die Aussagekraft des Vergleichs.
+Aus dem Methodenkatalog übernehmen wir hier eine einfache Frage. Wie viele unabhängige Angaben liefern die Merkmale wirklich? Mehr Felder im Programm allein garantieren keine bessere Schätzung.
+@9|Der Heeren-Dust
+Ich nahm die logarithmische Rechnung für den Cantor-Staub zum Ausgangspunkt. Die Idee lässt sich an der Cantor-Menge auf einer Linie erklären. Man teilt eine Strecke in drei gleich lange Teile und behält zwei. Dann wiederholt man denselben Schritt in jedem erhaltenen Teil.
+=log 2 / log 3 ≈ 0,631
+Im Zähler steht, wie viele Teile wir behalten. Der Nenner beschreibt, wie stark die Länge eines einzelnen Teils schrumpft. Die Basis des Logarithmus spielt keine Rolle, wenn sie oben und unten dieselbe ist. Beim Sieb ändert sich die Unterteilung mit jeder Primzahl.
+#Ein wechselndes Maß
+Aus einer einzelnen freien Stelle entstehen bei der Primzahl p genau p Kinder, von denen p − 1 bleiben. Für diesen einen Schritt lautet der entsprechende Quotient log(p − 1) geteilt durch log p. Für die gesamte bisherige Konstruktion zählen wir alle freien Stellen und nehmen die gesamte Breite.
+|Letzter Filter|Breite W|Freie Stellen F|Anteil|log F / log W
+|3|6|2|33,33 %|0,387
+|5|30|8|26,67 %|0,611
+|7|210|48|22,86 %|0,724
+|11|2 310|480|20,78 %|0,797
+|13|30 030|5 760|19,18 %|0,840
+Der Anteil sinkt, der Quotient steigt hier in Richtung eins. Das passt zusammen. Der Anteil vergleicht zwei Zahlen direkt. Die Logarithmen vergleichen, wie schnell die Größen wachsen. Selbst wenn der Anteil langfristig auf null fällt, können die Logarithmen beinahe gleich groß sein.
+>Für eine geometrische Dimension müssen wir noch festlegen, wo die Kinder ihrer Eltern liegen. An dieser Stelle trennen sich zwei Bilder desselben Bandes.
+@|Zwei Ordnungen für dieselben L
+Wir zeichnen jede neue Periode auf eine gleich lange Strecke. Oben beginnt die Zeichnung wie der Automat jeweils bei der nächsten Zahl. Unten erhalten die Kinder einer Restklasse gemeinsam den Platz ihres Elternteils. Ein farbiger Abschnitt steht für eine freie Zelle.
+!dust
+#Warum die obere Zeichnung wandert
+Nach der 2 ist die linke Hälfte frei. Nach der 3 beginnt das Band mit der 4. Frei sind die 5 und die 7, also die zweite und vierte von sechs Zellen. Die vierte liegt bereits außerhalb der früheren linken Hälfte. Das neue Bild liegt damit nur teilweise im alten.
+#Wie die untere Zeichnung entsteht
+Eine Restklasse hat eine Adresse. Zuerst merken wir uns ihren Rest bei Division durch zwei. Danach merken wir uns, welches der drei Kinder sie gewählt hat, dann welches der fünf und so weiter. In der unteren Zeichnung legt die erste Entscheidung die Hälfte fest, die zweite das Drittel innerhalb dieser Hälfte. Keine spätere Entscheidung verlässt diesen Bereich.
+So bleibt die Zahl der L auf beiden Bildern gleich, aber nur unten entstehen ineinander geschachtelte Mengen. Artikel I zeigt, dass sich die oberen Bilder im Sinne des Hausdorff-Abstands der ganzen Strecke annähern. Im unteren Bild bleibt im Grenzwert eine Menge der Länge null und der Dimension eins.
+@|Dreht sich der Staub mit dem Band?
+In meinem Archiv findet sich eine Zeichnung mit schwarzen Strecken. Zwei direkt aufeinanderfolgende Zeilen machen eine Besonderheit sichtbar, die in einer reinen Zähltabelle verschwindet.
+!alt10
+#Die dritte und vierte Zeile vergrößert
+!neuStaub
+Nach der 3 liegen die freien Zellen an zweiter und vierter Stelle. Nach der 4 liegen sie an erster und dritter Stelle. Die beiden Zahlen heißen weiterhin 5 und 7. Die 4 löst nur das Weiterrücken aus. Kein Filter hat ein L gelöscht.
+#Eine Bewegung ohne neuen Filter
+Im Bandbild ragt die neue freie Fläche links aus der alten heraus. Die Zahl der freien Zellen und ihre gesamte Länge haben sich dabei nicht verändert. Schon die Drehung allein genügt, um eine Schachtelung zu verhindern.
+In der Ordnung nach Abstammung erhält jede Klasse einen festen Elternbereich. Auf der Stufe 4 bleibt dieses Bild unverändert. Erst bei 5 wird jeder bisherige Bereich in fünf Kinder zerlegt. Der Unterschied der beiden Ordnungen wird so an denselben Zahlen sichtbar.
+@|Die Kurve bei 0,918
+!alt11
+#Welche Stellen werden gezählt?
+Ein Block ist besetzt, wenn er wenigstens ein L hat. Die Zahl der besetzten Blöcke nennen wir U, die Gesamtzahl der vollständigen Blöcke B. Der Quotient ist definiert, sobald U positiv und B größer als eins ist.
+=D(n) = log U / log B         U = a + b + c         B = U + d
+Der alte Titel legt eine geometrische Dimension nahe. Die Rechnung vergleicht zwei Bestände im wandernden Fenster. Ihr Grenzwert lässt sich aus dem Primzahlsatz ableiten. Im zweiten Teil trennen wir diesen Beweis von der Maßrechnung für den geschachtelten Staub.
+@|Was die Lücken erzählen
+Eine Strecke der Länge eins kann so viele kleine Lücken enthalten, dass für den Rest keine messbare Länge bleibt. Und doch kann der Rest auf sehr feinen Skalen fast so viele Kästchen benötigen wie die ganze Strecke. Die Dimension allein erzählt deshalb nur einen Teil der Geschichte.
+#Die feinere Messung
+Artikel I untersucht auch mehrere gemeinsam zu erhaltende Stellen. Für einen Zwilling sind die Abstände 0 und 2 vorgegeben. Wer ein Intervall vom Durchmesser t zur Überdeckung benutzt, gewichtet es in dieser Rechnung bei sehr kleinem t mit einem zusätzlichen Faktor. Für ein zulässiges Muster aus m Stellen lautet die Messfunktion
+=h(t) = t · (log log(1/t))ᵐ
+Für Einzelstellen gilt m = 1, für Paare m = 2. Der Entwurf leitet damit ein positives endliches Hausdorff-Maß her. In der Konstanten erscheint die Hardy-Littlewood-Singularreihe. Sie vergleicht für jede Primzahl, wie viele Reste das Muster tatsächlich meidet und was man bei unabhängigen Stellen erwarten würde.
+#Die Frage aus der fraktalen Geometrie
+In Anlehnung an die Arbeit von Michel Lapidus über fraktale Saiten können wir alle Längen der Lücken sammeln. Jede Länge wird mit einem Exponenten s potenziert, dann summieren wir. Diese geometrische Zetafunktion bezieht sich auf die Lücken des geschachtelten Bildes.
+Artikel VI beschreibt eine ungewöhnliche Kombination. Die Summe konvergiert auf der Geraden mit Realteil eins absolut. Zugleich lässt sich die Funktion dort an keiner Stelle analytisch über die Gerade hinaus fortsetzen. Der Entwurf untersucht auch, wie sich aus exakten Randdaten die Längen zusammenhängender Löschungen auf späten Stufen rekonstruieren lassen.
+Diese Aussagen betreffen die Reihenfolge nach Abstammung. Ein Rückschluss auf die Lage echter Primzwillinge oder auf Nullstellen der Riemannschen Zetafunktion folgt daraus nicht.
+@10|Läuft das Sieb für immer?
+Wenn ich ein Programm schreibe, möchte ich wissen, wann es fertig wird. Beim Primzahlautomaten kommt es darauf an, was ich bestellt habe.
+|Auftrag|Wann ist er erfüllt?
+|Prüfe alle Zahlen bis N.|Nach endlich vielen Schritten.
+|Gib das nächste Urteil aus.|Nach einem weiteren Schritt.
+|Finde die nächste Primzahl.|Nach endlich vielen Schritten.
+|Prüfe ein bestimmtes Paar.|Sobald beide Seiten feststehen.
+|Finde immer den nächsten Zwilling.|Ob das stets gelingt, ist offen.
+#Warum darf ich auf die nächste Primzahl warten?
+Multipliziere alle Primzahlen, die du bisher kennst, und addiere eins. Die neue Zahl lässt bei jeder dieser Primzahlen den Rest eins. Sie ist größer als eins und hat deshalb einen Primteiler. Er kann nicht auf deiner Liste stehen.
+Mit 2, 3, 5, 7, 11 und 13 erhältst du 30 031. Die Zahl selbst ist zusammengesetzt. Ihre Teiler 59 und 509 fehlen beide auf der Liste. Für Euklids Argument genügt schon einer.
+>Was geht schief, wenn wir statt einer Zahl die beiden Nachbarn des Produkts betrachten? Können die beiden neuen Teiler viel weiter auseinanderliegen als die beiden Nachbarn?
+@|Eine Spur im ausgeschiedenen Paar
+Stell dir vor, du hast das Band längst weitergeschoben und nur ein einziges Bit pro Paar aufgehoben. Eine Eins bedeutet, dass zuerst die rechte Seite getroffen wurde. Eine Null steht für alle übrigen Fälle.
+|Index k|Nachbarn von 6k|Erster Verlust|Bit
+|1|5 und 7|keiner|0
+|2|11 und 13|keiner|0
+|3|17 und 19|keiner|0
+|4|23 und 25|rechts bei 5|1
+|5|29 und 31|keiner|0
+Welches Bit erhält das Paar mit dem Index 28? Die rechte Seite ist 169. Bei der 13 schreiben wir eine Eins. Die 167 ist prim. Das Register hat damit eine Information bewahrt, die im bloßen Wort „ausgeschieden“ fehlen würde.
+#Eine Gegenprobe
+Für den Index 6 erhalten wir 35 und 37. Diesmal trifft die 5 links. Wir schreiben eine Null. Dieselbe Null stand eben für ein Primzahlpaar. Wer nur das Bit kennt, kann die beiden Fälle nicht mehr auseinanderhalten.
+>Eine regelmäßige Folge von Treffern kann sichtbar bleiben, obwohl das entscheidende Merkmal eines Primzwillings im Register verloren geht.
+@11|Drei Paare im selben Block
+Falte den Papierstreifen nach jeweils 30 Stellen. Wo soll die Falte liegen? Wenn du mit der 1 beginnst, trennt sie die 29 von der 31. Beginne stattdessen mit der 7. Bis zur 36 sehen wir nach den Filtern 2, 3 und 5 noch acht freie Stellen.
+!fold
+Die freien Einzelstellen 7 und 23 haben ihre vorgesehenen Partner schon verloren. Die übrigen sechs Stellen bilden drei Paare. Wir können das ganze Bild als einen großen Buchstaben lesen.
+#Sieben Kopien
+Schreibe die acht Zahlen in eine Zeile. Addiere in jeder Folgezeile 30. In der dritten Zeile stehen unter 17 und 31 die Zahlen 77 und 91. Beide werden von der 7 getroffen, denn ihr Abstand beträgt 14.
+Die 7 schließt in dieser Zeile zwei Paare zugleich. Das dritte Paar 71 und 73 überlebt. Prüfe, wie viele Zeilen alle drei Paare behalten.
+>Am Ende sind es zwei Zeilen. Vier behalten je zwei Paare und eine behält ein Paar. Die Summe ist 2 × 3 + 4 × 2 + 1 = 15.
+@12|Hinter dem Quadrat
+Nach Schritt 6 reicht das Quadrat bis 36 und der Kubus bis 216. Nimm eine noch offene Zahl zwischen diesen Grenzen. Jeder ihrer Primfaktoren ist größer als 6. Drei solche Faktoren ergeben schon mehr als 216.
+Also bleiben zwei Möglichkeiten. Wir schreiben P für eine Primzahl und E für eine Semiprimzahl. E bezeichnet hier einen Zahlentyp. Das Ausgaberegister des Automaten erkennen wir am Zusammenhang.
+!zones12
+#Das erste Paar mit zwei Verlusten
+119 ist 7 × 17. Die 121 ist 11 × 11. Der Filter 7 kostet uns das Paar. Der Filter 11 kostet uns später auch die zweite Seite. Wer beide verlorenen Seiten vom Bestand der Paare abzieht, hat einen Verlust zu viel berechnet.
+>Schreibe alle noch offenen Paare zwischen 37 und 121 auf. Decke die letzte Zeile ab. Wie verändert sich die Zahl der echten Primzwillinge?
+@13|Wer behält einen Partner?
+In mein Feldbuch kommt für jede freie Zahl eine Zeile. Ist ihr Partner auf der anderen Seite der zugehörigen Sechsermitte ebenfalls frei und im untersuchten Abschnitt, kreise ich die Zahl ein.
+Von 37 bis 216 überstehen 48 Zahlen die Filter bis 5. Unter ihnen sind 36 Primzahlen und 12 Semiprimzahlen. Die dunklen Striche stehen für eingekreiste Zahlen.
+!rates
+Ich sehe dreimal so viele eingekreiste Primzahlen wie eingekreiste Semiprimzahlen. Bevor ich daraus auf einen Vorteil schließe, blättere ich zurück. Schon am Anfang hatte ich dreimal so viele Primzahlen.
+=27/36 = 9/12 = 3/4
+#Wer steht im Nenner?
+Drei Viertel jeder Gruppe haben einen Partner. Für diesen Vergleich zählt die Zahl der Seiten. Ein einziges Paar mit zwei Primzahlen liefert daher zwei Einträge in der ersten Gruppe.
+>Schreibe das Paar 119 und 121 in dein Feldbuch. Wie viele Zeilen, wie viele Kreise und wie viele Paare kommen hinzu?
+@14|Eine Uhr für jedes Paar
+Als Biologin würde ich jedes Individuum markieren, bevor ich eine Population beobachte. Beim Automaten dienen die beiden Adressen als Marke. Wenn sich der Kopf bewegt, bleiben die Zahlen dieselben.
+Nach Schritt 6 liegen die Paare 167 und 169 sowie 179 und 181 zwischen Quadrat und Kubus. Beide sind noch frei.
+!clocks
+#Zwei Gründe für einen Rückgang
+Bei Schritt 13 erreicht das Quadrat die 169. Im selben Schritt trifft der neue Filter diese Zahl. Ein Schritt später reicht das Quadrat bis 196. Es nimmt die 179 und die 181 unversehrt auf.
+Beide Paare fehlen jetzt in der Population zwischen Quadrat und Kubus. Das erste ist ausgeschieden. Das zweite hat das Ziel erreicht. An der bloßen Abnahme des Bestands erkenne ich den Unterschied nicht.
+>Vergleiche bei Schritt 10 die Paare 209 und 211 sowie 221 und 223. Beide tragen das Zeichen EP. Welches trifft die 11?
+@15|Wie weit reicht das Gitter?
+Stell dir einen Karteikasten vor. Für jedes Produkt zweier Spaltenköpfe legen wir eine Karte an. Gibt es mehrere Zerlegungen, schreiben wir sie auf dieselbe Karte.
+Bei Breite 30 haben wir die Köpfe 7, 11, 13, 17, 19, 23, 29 und 31. Auch das Produkt einer Zahl mit sich selbst zählt.
+!drawer
+Für die 253 finden wir eine Karte. Für 257 und 259 fehlen beide Karten. Die 257 ist prim. Der 259 fehlt lediglich der zweite Faktor im Verzeichnis der Köpfe. Die 37 kommt dort noch nicht vor.
+#Die erste Lücke suchen
+Der kleinste mögliche Faktor ist 7. Welche freie Zahl folgt auf den letzten Kopf 31? Die Zahlen 32 bis 36 sind alle markiert. Erst bei 37 kommt das nächste L.
+>Das Produkt 7 × 37 ist ein Prüfstein. Bevor wir eine fehlende Karte als Primzahlbeweis verwenden, müssen wir die Reichweite des Kastens kennen.
+@16|Einem Treffer rückwärts folgen
+Schreibe 169 auf einen Zettel. Folge dem Treffer bis zur 13 zurück. Wo liegt diese Primzahl auf unserem Sechserstreifen? Sie steht rechts von 12. Gegenüber steht die 11. So kommen wir von einem ausgeschiedenen Paar zu einem echten Primzwilling.
+!factorpath
+#Zwei Wege
+Bei 13 061 = 37 × 353 wählen wir die 353. Sie steht links von 354. Auf der rechten Seite finden wir 355 = 5 × 71. Folgen wir der 71, erreichen wir 71 und 73. Folgen wir der 5, gelangen wir zu 5 und 7.
+Zeichne die beiden Wege ein. Wo verzweigen sie sich? Und was würdest du zählen, wenn ein anderer Start ebenfalls bei 71 und 73 endet?
+>Ein Blatt kann von vielen Wurzeln aus erreichbar sein. Wer neue Primzwillinge sucht, muss die verschiedenen Blätter zählen.
+@17|Zwischen zwei Primzahlquadraten
+Ziehe zwei Zäune bei 49 und 121. Durch die offenen Felder dazwischen soll ein ganzes Paar passen. Nach dem Sieben bis 5 stehen sechs Paare bereit. Die Zahlen in der Zeichnung sind ihre linken Enden.
+!squares
+#Ein letzter Filter
+Die 7 trifft die 77 auf der linken Seite. Warum steht das zweite Kreuz bei 89? Gehe zwei Schritte nach rechts. Dort liegt 91 = 7 × 13.
+Es bleiben die vier Starts 59, 71, 101 und 107. Jedes dieser vier Paare besteht aus zwei Primzahlen. Denn ein zusammengesetztes Ende ohne Teiler bis 7 wäre mindestens 11 × 11.
+>Verschiebe den rechten Zaun um eine Stelle und lasse die 121 zu. Was ändert sich an der Begründung? Unterscheide die Aussage über eine einzelne Zahl von der Aussage über ein ganzes Paar.
+@18|Poren im Band
+Halte den Papierstreifen gegen das Licht. Lass jedes L durchsichtig und schwärze jedes M. In der Mitte zwischen zwei hellen Stellen liegt ein dunkles Kästchen. Diese kleine Öffnung im Muster nenne ich eine Pore.
+!porepath
+Die 168 ist seit der 2 schwarz. Bei der 13 verbindet sich die dunkle Mitte über die 169 mit der 170. Die Pore schließt sich. Vergleiche die 180. Ihre Mitte ist genauso alt. Ihre Nachbarn 179 und 181 sind beide prim.
+#Zwei durchsichtige Streifen
+Markiere auf einem zweiten Streifen jede siebte Stelle. Versuche, damit die beiden Paare bei 11 und 17 gleichzeitig zu treffen. Du darfst bei jedem Paar die Seite wählen. Die möglichen Abstände sind 4, 6 und 8. Keiner ist durch sieben teilbar.
+>Ersetze 17 durch 23. Jetzt liegen 11 und 25 vierzehn Stellen auseinander. Was hat sich geändert, obwohl die Zahl der Poren gleich blieb?
+@19|Wo verschwindet ein Paar?
+Schreibe 89, 90, 91 auf einen Papierstreifen, auf einen zweiten 257, 258, 259. Schwärze jeweils das mittlere Feld. Nach den Filtern bis 5 scheint auf beiden Seiten noch Licht hindurch.
+!twoages
+Die 7 schließt beide Poren. Wir wissen also, wann die beiden Paare verschwinden. Wie weit sind sie in diesem Augenblick vom Kopf entfernt?
+#Halte die Uhr vor dem Treffer an
+Der letzte abgeschlossene Schritt ist die 6. Das Quadrat reicht bis 36. Beide Paare liegen dahinter. Ziehe jetzt eine zweite Linie beim Kubus 216. Plötzlich liegen die Paare in verschiedenen Gebieten.
+Ich wollte wissen, ob so viele Treffer in der Ferne stattfinden müssen, dass für die Paare vor dem heranrückenden Quadrat zu wenige übrig bleiben. Dazu brauchte ich eine Regel für die Entfernung und einen Zeitpunkt, an dem ich mit der Beobachtung beginne.
+>Hebe die Streifen auf. Wenn die 13 später die 91 trifft und die 37 die 259, verzeichnet das Register je eine weitere Markierung. Keines der Paare kann zweimal verschwinden.
+@|Zwei Feldbücher, ein Zahlenabschnitt
+Ich öffne mein Feldbuch nach Schritt 5. Du beginnst nach Schritt 64. Wir beobachten beide dieselben Adressen. Die linken Enden liegen oberhalb von 64⁴ und höchstens bei 2 × 64⁴.
+In jedes Buch kommen nur die Paare, die zu Beginn der jeweiligen Beobachtung noch offen sind. Ein Verlust gilt als fern, wenn das rechte Ende beim ersten Treffer jenseits des Kubus der zuletzt abgeschlossenen Stufe liegt. Alle übrigen Verluste nennen wir nah.
+|Ausgang|Beginn nach 5|Beginn nach 64
+|Ferner Verlust|1 463 385|170 366
+|Naher Verlust|137 966|137 966
+|Primzwillinge|76 371|76 371
+#Vor dem Dividieren
+Decke die erste Datenzeile zu. Kannst du erkennen, wer früher angefangen hat? Öffne die Zeile wieder. Für mich liegen mehr als neun von zehn Verlusten in der Ferne. Für dich ist es nur gut die Hälfte.
+Bei den nahen Verlusten stimmen sogar die Adressen überein. Bis zu dem Tag, an dem du dein Feldbuch aufgeschlagen hast, hatte der Kubus unseren Abschnitt noch gar nicht erreicht.
+>Welche Geschichte hätten wir erzählt, wenn wir nur die beiden Prozentzahlen verglichen hätten?
+@20|Wenn Treffer sich überlagern
+Für die letzte Frage möchte ich noch einmal die Papierstreifen hervorholen. Zeichne auf jeden fünf Kästchen. Über jedem Kästchen steht die gerade Zahl in der Mitte eines Paars. Die beiden Nachbarn sind die Zahlen, die wir prüfen.
+!ink
+Jeder Primfilter bekommt eine Zeile. Setze einen Punkt, sobald der Filter einen der beiden Nachbarn teilt. Setze ihn auch dann, wenn in derselben Spalte schon weiter oben ein Punkt steht.
+#Erst quer, dann längs lesen
+Zähle die Punkte in jeder Zeile. Zähle nun die Spalten, in denen überhaupt kein Punkt steht. Welche Frage lässt sich schon aus den Zeilensummen beantworten?
+>Suche eine weitere Gemeinsamkeit der beiden Streifen. Wähle dazu zwei beliebige Zeilen und zähle die Spalten, in denen beide einen Punkt haben.
+@|Der siebte Punkt
+Auf jedem Streifen stehen sieben Punkte. Die Filter 5, 7 und 11 treffen jeweils zweimal, die 13 einmal. Je zwei der ersten drei Zeilen treffen sich genau einmal. Die letzte trifft keine andere.
+|Mitte auf A|Filter|Mitte auf B|Filter
+|159 972|7 und 11|3 090|11
+|159 978|keiner|3 096|5
+|159 984|5 und 7|3 102|7
+|159 990|13|3 108|13
+|159 996|5 und 11|3 114|5, 7 und 11
+#Drei Begegnungen in einem Kästchen
+Auf A verteilen sich die drei Begegnungen auf drei verschiedene Kästchen. Dreimal trifft ein Filter ein bereits verlorenes Paar. Auf B drängen sich die drei Begegnungen im letzten Kästchen. Dort sind von den drei Treffern nur zwei Wiederholungen.
+Im leeren Kästchen von A stehen 159 977 und 159 979. Beide sind prim. Das lässt sich mit den Primteilern bis 399 prüfen. Das Bild allein reicht nur bis zum Filter 13.
+>Selbst wenn wir sämtliche Zeilensummen und alle paarweisen Überschneidungen kennen, können zwei verschiedene Antworten auf die Frage übrig bleiben, ob ein a überlebt.
+@|Eine Seite, zwei Seiten, ein Paar
+Schreibe 383 und 385 in ein Kästchen. Beginne nach der 3. Die 5 teilt 385. Das Paar ist verloren. Die 7 und die 11 teilen ebenfalls 385. Drei Filter haben dieselbe Seite getroffen.
+Schreibe 299 und 301 in ein anderes Kästchen. Die 7 trifft 301. Die 13 und die 23 treffen 299. Halte beide Versuche nach der 23 an.
+|Paar|Links|Rechts|Verlorene Paare
+|383 und 385|kein Treffer|5, 7, 11|1
+|299 und 301|13, 23|7|1
+#Welches Register liest du?
+In Kapitel VIII fragten wir nach den verlorenen Seiten. Hier lauten die Antworten eins und zwei. Fragen wir, wie viele Filter ein bereits verlorenes Paar treffen, erhalten wir in beiden Kästchen die Antwort zwei.
+Später wird die 43 auf der 301 eine weitere Spur hinterlassen. Das Multiplex-Sieb darf sie sich für eine andere Frage merken. In der Liste der ausgeschiedenen Paare gibt es für 299 und 301 nur einen Eintrag.
+>Sieben Punkte, fünf Kästchen. Auf A wiederholen drei Punkte einen Verlust. Vier Kästchen schließen sich. Auf B wiederholen zwei Punkte einen Verlust. Alle fünf schließen sich.
+@Schluss|Was von der 169 bleibt
+Am Anfang standen zwei freie Plätze. Im Gitter von Breite 210 hießen sie 167 und 169. Im nächsten Gitter waren ihre Namen in der Zeile verschwunden. Ausgerechnet die andere Zerlegung des Produkts, 13 mal 2 171, nennt uns schon die Primzahl, die im nächsten Primschritt über das Paar entscheidet.
+Beim Filter 13 lohnt es sich, noch einmal langsam vorzugehen. Die Klasse der 167 bei Breite 2 310 hat dreizehn mögliche Fortsetzungen. In einer wird die rechte Seite getroffen. Das ist bei der konkreten Zahl 169 der Fall. In einer anderen wird die linke Seite getroffen. Elf Fortsetzungen bleiben als a erhalten.
+#Eine Zahl geht, die Familie bleibt
+Beide Beobachtungen stimmen gleichzeitig. Das konkrete Paar ist ausgeschieden. Seine bisherige Restklasse hat elf weiterlebende Paarzweige. Wer die Zahl der Nachkommen zählt, erhält eine exakte Antwort auf die Frage nach der Familie. Wer Primzwillinge sucht, muss außerdem wissen, wann und wo ein Nachkomme die sichere Zone erreicht.
+#Was das Buch festhält
+Die Gitter bewahren mehr Paarinformation, als ein Blick auf die beiden Faktoren vermuten lässt. Die Hüllkurven ordnen ausgeschiedene Zahlen nach ihrem ersten Primteiler. Das Multiplex-Sieb unterscheidet weitere Treffer. Die ausgewählten Stabilitätszonen geben jedem hinreichend großen Primzwilling einen eindeutigen Platz in einer Folge von Zählungen.
+Diese Ergebnisse schränken die nächste Frage ein. Welche Information über die gestrichenen Stellen zwingt in der tatsächlichen Lage des Automaten zwei freie Stellen dazu, gemeinsam in einem der ausgewählten Fenster anzukommen?
+>Für die Unendlichkeit der Primzwillinge würde es reichen, diese Ankunft für unendlich viele der Fenster zu garantieren. Genau dieser Schritt fehlt.
+@Werkstatt|Ein Versuch mit Papier und Stift
+Zum Schluss lässt sich ein vollständiger kleiner Versuch selbst durchführen. Er beginnt bei Schritt 4 und führt von einem Band über ein Gitter bis zur Stabilitätszone. Ein Blatt mit fünf Zeilen zu je sechs Kästchen reicht aus.
+#1   Das Band aufbauen
+Schreibe die Zahlen 6 bis 35 zeilenweise in die Kästchen. Trage unter 6 bis 11 das beim Weiterrücken entstandene Wort M L M M M L ein. Kopiere es in die vier weiteren Zeilen. Markiere jedes fünfte Kästchen, beginnend bei 10. Ändere dort jedes L zu M.
+#2   Die Paare ins Gitter übertragen
+Suche alle freien Stellen, deren übernächste Stelle ebenfalls frei ist. Lies nach der 35 zyklisch weiter. Multipliziere die beiden Zahlen jedes gefundenen Paars. Ziehe vom Produkt so oft 30 ab, bis ein Rest zwischen 0 und 29 übrig bleibt.
+#3   Die Zone bewegen
+Rücke nun bis Schritt 6 weiter. Die 6 ist zusammengesetzt, also genügt die Drehung. Die Stabilitätszone reicht von 7 bis 11. Ist ein ganzes Paar darin? Prüfe danach Schritt 7. Der Filter 7 besucht als Erstes die 14, die bereits markiert ist. Welche beiden freien Plätze gehören jetzt zur Zone von 8 bis 13?
+#Auflösung
+Nach Schritt 5 sind 7, 11, 13, 17, 19, 23, 29 und 31 frei. Die Paarstarts sind 11, 17 und 29. Ihre Produkte 143, 323 und 899 haben die Reste 23, 23 und 29. In der Zone nach Schritt 6 fehlt der 7 die linke Partnerin 5 und der 11 die rechte Partnerin 13. Nach Schritt 7 liegen 11 und 13 beide im Fenster.
+Ein leeres und ein besetztes Fenster liegen hier nur einen Schritt auseinander. Auf der ganzen Periode hat sich die Zahl der a beim Schritt 7 zugleich von drei auf fünfzehn erhöht.
+@Bildtafeln|Verzeichnis der Originalabbildungen
+Bild 1 ist meine erweiterte Zeichnung. Die Bilder 2 bis 11 stammen aus meinem Archiv The_Nature_Of_Primes.zip. Die Zeilen führen zur jeweiligen Buchseite. Die Bildnummern folgen der Reihenfolge dieser Ausgabe. Die Originaldateinamen stehen im Begleitpaket.
+!index
+#Was in dieser Ausgabe hinzukommt
+Die neuen Zeichnungen zeigen den verschobenen Lesekopf, die Bandbreite auf jeder Stufe, die gleichbleibenden Kinder und die Teilung einer Spalte. Die Tafeln im siebten Kapitel vergleichen das feste Fenster mit der letzten Zone und die beiden Seitenklassen miteinander. Im neunten Kapitel stehen zwei Bandzeilen in vergrößerter Rekonstruktion.
+Die englischen Überschriften der Originale sind historische Bezeichnungen. Für die Zählungen der Gegenrechnungen sind die Definitionen im Buch maßgeblich. Das gilt besonders für Bild 11 und den Unterschied zwischen einer Messung im Fenster und einer geometrischen Dimension.
+@Quellen|Manuskripte und Daten
+#Der Automat und die Originalgitter
+Birke Heeren, A Deterministic, Endogenous, Non-Stationary S-Adic Automaton for the Sieve of Eratosthenes. Manuskript vom 8. November 2026, insbesondere Abschnitt 3, Tabelle 1 und die Definition der Buchstaben. Zenodo-Datensatz 21783131.
+Birke Heeren, latisses sets.zip. Für Kapitel III wurden alle 539 Textdateien der fünf Breiten ausgewertet. Das Begleitpaket enthält das Prüfprogramm, die Zählungen und die Fundstellen der 1 639 Paarstarts über alle fünf Stufen. Die Originaldaten bleiben unverändert.
+#Die gemeinsamen Forschungsentwürfe
+I   The Heeren Dust, Version 4. Kapitel IX folgt der Unterscheidung der beiden geometrischen Anordnungen und der maßtheoretischen Untersuchung.
+II   Counting admissible patterns on primorial wheels, Version 4. Grundlage der Zählung zulässiger Muster in Kapitel VI.
+III   Permanent Skew in Heeren’s Sieve Automaton, Version 3. Grundlage des Vergleichs der tatsächlichen und zufälligen Lagen in Kapitel VII.
+IV   Multiplex Sieves, Genealogical Hit Distributions and the Parity Problem in Heeren’s Automaton, Version 2. Paarverluste und lokale Zuordnung in Kapitel VIII.
+V   Arithmetic Information in Multiplex Sieves, Entwurf 1, insbesondere Satz 2.1 und Abschnitt 9. Die Zähler in Kapitel V setzen den dort beschriebenen gültigen Bandbereich voraus.
+VI   Fractal Zeta Functions of the Heeren Dust, Entwurf 1. Grundlage des letzten Abschnitts in Kapitel IX.
+#Weitere Arbeitsunterlagen
+Multiplex Envelopes and Twin-Prime Candidates, Abschnitte 2 bis 4 und 8. Dazu die Notizen Stabilitätszone, Korsett und Gitter, Elf Forschungsfragen und Methodenkatalog. Die Forschungsentwürfe vom 18. und 19. Dezember 2026 werden hier zusammengefasst. Eine unabhängige Begutachtung ihrer weiterführenden Sätze steht aus.
+@|Originalarbeiten und Programme
+#Manuskript und Vorträge von Birke Heeren
+Als Textgrundlage für den Automaten dient die vorliegende Einreichungsfassung vom 8. November 2026. Die Forschungsentwürfe führen daneben einen Zenodo-Eintrag an. Die Verweise im Buch auf Abschnitt 3 und Tabelle 1 beziehen sich auf die lokale Fassung.
+~https://zenodo.org/records/21783131|Zenodo 21783131   /   Datensatz laut Manuskript
+Im Vortrag Kernaspekte des Primzahl Artikels erklärt vom 31. August 2025 erläutert Birke Heeren, weshalb eine Spalte mit der 7 beginnt. Die formale Wahl des aktiven Vertreters steht in Definition 4.1.
+~https://www.youtube.com/watch?v=xlG2EQqKL9k&t=1094s|Vortrag vom 31. August 2025   /   ab 18 min 14 s
+Im Vortrag Das fraktale Muster der Primzahlen vom 24. September 2025 werden die Operationen Move, Copy und Change benannt. Die Zeitmarken beider Vorträge beruhen auf den automatischen Transkripten.
+~https://www.youtube.com/watch?v=0hNY_LrbPmc&t=1114s|Vortrag vom 24. September 2025   /   ab 18 min 34 s
+#Programme und Daten
+Die im Archiv beschriebene Java-Implementierung des Frozen Window gehört zu Kapitel VII. Artikel V nennt für das Multiplex-Sieb den Stand 300a81062bd2. Beide Quellcodeverweise und der Zenodo-Link sind aus den Arbeitsunterlagen übernommen.
+~https://github.com/cerebrummi/stabilityzone|GitHub   /   cerebrummi · stabilityzone
+~https://github.com/cerebrummi/multiplexsieve/tree/300a81062bd29f32435a82ecce5773dab263fe3a|GitHub   /   cerebrummi · multiplexsieve · 300a81062bd2
+Die Gegenrechnung dieser Ausgabe verwendet ein eigenes Python-Programm. Es prüft die Kopfausgaben und die neu in die Zone eintretenden Positionen gegen ein unabhängiges Eratosthenes-Sieb. Die Anzahl vollständiger Buchstaben wird aus der Primzahlmaske berechnet. Das Begleitpaket enthält den Rechenweg und eine Auswahl der Werte.
+@Literatur|Literatur zu den Kapiteln 1 bis 3
+Die Nummern dieser Auswahl dienen der Orientierung. Die grünen Fundstellen sind anklickbar. Bei arXiv-Einträgen bezeichnet das Jahr die erste Einreichung. Die angeführte Literatur liefert Grundlagen und Vergleichsfragen. Die Sätze des Buches sind im jeweiligen Kapitel hergeleitet oder als Übernahmen gekennzeichnet.
+#01   Kapitel I und 9   ·   Primzahlsatz
+Otto Forster, Analytic Number Theory, Kapitel XI, The Chebyshev Functions Theta and Psi. Die Beziehung zwischen der logarithmierten Primorialbreite und der Tschebyschow-Funktion wird in Satz 1.4 und erneut in Satz 9.3 gebraucht.
+~https://www.math.lmu.de/~forster/v/ann/annth_11.pdf|LMU München   /   Vorlesungsskript, Kapitel XI
+#02   Kapitel I und 2   ·   S-adische Systeme
+Valérie Berthé, Wolfgang Steiner und Jörg M. Thuswaldner, Geometry, dynamics, and arithmetic of S-adic shifts (2014), Abschnitte 2.1 und 2.2. Der Vergleich hilft bei der Unterscheidung zwischen geordneter Ersetzung und bloßer Zählmatrix.
+~https://arxiv.org/abs/1410.0331|arXiv 1410.0331
+#03   Kapitel II und 9   ·   Produkt über Primzahlen
+Terence Tao, Mertens’ theorems, What’s New, 11. Dezember 2013. Der Produktsatz liefert in Satz 2.3 die Einzeldichte und in Satz 9.3 die Normierung der Überdeckung.
+~https://terrytao.wordpress.com/2013/12/11/mertens-theorems/|Terence Tao   /   Mertens’ theorems
+#04   Kapitel III   ·   Quadrate modulo einer zusammengesetzten Zahl
+Farzad Aryan, Distribution of squares modulo a composite number (2015). Zum Vergleich mit Satz 3.3 ist die lokale Zahl der Quadratwurzeln entscheidend. Im Buch werden zusätzlich die verbotenen Mitten der Paarmaske entfernt.
+~https://arxiv.org/abs/1502.05062|arXiv 1502.05062
+@|Literatur zu den Kapiteln 4 bis 6
+#05   Kapitel IV   ·   Dynamik des Eratosthenes-Siebs
+Fred B. Holt und Helgi Rudd, Eratosthenes sieve and the gaps between primes (2014). Die Autoren betrachten Lücken in Zyklen reduzierter Reste. Kapitel IV wählt zusätzlich den ersten noch aktiven Vertreter einer Klasse.
+~https://arxiv.org/abs/1408.6002|arXiv 1408.6002
+#06   Kapitel V   ·   Vielfachheiten
+Ertan Elma und Greg Martin, Distribution of the number of prime factors with a given multiplicity (2024). Die Anzahl der Primfaktoren mit genau j Vorkommen ist im Buch die Differenz zweier aufeinanderfolgender Schwellenwerte in Satz 5.1.
+~https://arxiv.org/abs/2406.04574|arXiv 2406.04574
+#07   Kapitel V   ·   Carmichael-Zahlen
+Thomas Wright, Infinitely Many Carmichael Numbers in Arithmetic Progressions (2012). Das im einleitenden Teil angegebene Korselt-Kriterium wird im Beispiel 561 und 105 nach Satz 5.2 verwendet.
+~https://arxiv.org/abs/1212.5850|arXiv 1212.5850
+#08   Kapitel VI und 7   ·   Reduzierte Restklassen
+Farzad Aryan, The distribution of k-tuples of reduced residues (2013). Ein Zugang zur Verteilung gemeinsamer Überlebender. Die Frage nach dem Auftreten eines ganzen Musters in Kapitel VI und die Frage nach seiner Häufigkeit in Kapitel VII haben unterschiedliche Quantoren.
+~https://arxiv.org/abs/1302.2296|arXiv 1302.2296
+#09   Kapitel VI und 9   ·   Lokale Faktoren
+János Pintz, On the singular series in the prime k-tuple conjecture (2010). Die Zahl belegter Reste aus Definition 6.1 erscheint wieder im Eulerprodukt der Messkonstante in Satz 9.3.
+~https://arxiv.org/abs/1004.1084|arXiv 1004.1084
+@|Literatur zu den Kapiteln 7 und 8
+#10   Kapitel VII   ·   Primzahlrennen
+Michael Rubinstein und Peter Sarnak, Chebyshev’s bias, Experimental Mathematics 3 (1994), Heft 3, S. 173–197. Die Arbeit behandelt unter Hypothesen über Nullstellen die Verteilung von Vorsprüngen in Restklassen. Satz 7.5 ist eine endliche Identität und benötigt diese Hypothesen nicht.
+~https://doi.org/10.1080/10586458.1994.10504289|DOI 10.1080/10586458.1994.10504289
+#11   Kapitel VII   ·   Zufällige Sieblagen
+William Banks, Kevin Ford und Terence Tao, Large prime gaps and probabilistic models, Inventiones Mathematicae 233 (2023), S. 1471–1518. Zum Vergleich mit dem Modell der Primkoordinaten in Artikel III. Im vorliegenden Buch steht die vorgeschriebene Lage des Automaten im Mittelpunkt.
+~https://doi.org/10.1007/s00222-023-01199-0|DOI 10.1007/s00222-023-01199-0
+~https://arxiv.org/abs/1908.08613|Freie Manuskriptfassung   /   arXiv 1908.08613
+#12   Kapitel VIII   ·   Die Paritätsbarriere
+D. H. J. Polymath, Variants of the Selberg sieve, and bounded intervals containing many primes (2014). Die Diskussion des Paritätsproblems erläutert die Schwierigkeit, aus Siebinformationen eine positive untere Schranke für Primzahlmuster abzuleiten.
+~https://arxiv.org/abs/1407.4897|arXiv 1407.4897
+#13   Kapitel VIII   ·   Beschränkte Lücken
+James Maynard, Small gaps between primes (2013). Zum Vergleich mit dem Ziel des Buches ist die genaue Form der Aussage wesentlich. Unendlich viele Paare mit beschränktem Abstand lassen den speziellen Abstand zwei offen.
+~https://arxiv.org/abs/1311.4600|arXiv 1311.4600
+@|Literatur zu Kapitel IX
+#14   Das Primzahlpaar und die Singularreihe
+G. H. Hardy und J. E. Littlewood, Some problems of ‘Partitio numerorum’. III. On the expression of a number as a sum of primes. Acta Mathematica 44 (1923), S. 1–70. Historischer Bezug für die lokale Korrektur gegenüber einem unabhängigen Modell. Die Konstante in Satz 9.3 beschreibt ein geometrisches Maß.
+~https://doi.org/10.1007/BF02403921|DOI 10.1007/BF02403921   /   Nachweis aus Artikel III
+#15   Hausdorff-Maße
+Steen Pedersen und Jason D. Phillips, Exact Hausdorff Measure of Certain Non-Self-Similar Cantor Sets (2013). Eine Vergleichsarbeit zur Frage, wann natürliche Überdeckungen das exakte Maß ergeben. Die Abschätzung auf Zwischenstufen in Satz 9.3 steht im Buch vollständig.
+~https://arxiv.org/abs/1312.1406|arXiv 1312.1406
+#16   Fraktale Zetafunktionen
+Michel L. Lapidus, Goran Radunović und Darko Žubrinić, Complex dimensions of fractals and meromorphic extensions of fractal zeta functions (2015), insbesondere Abschnitt 5. Für Definition 9.4 sind die Unterscheidung zwischen Konvergenz und Fortsetzung sowie der Begriff einer natürlichen Grenze wichtig. Die Anwendung auf den Heeren-Dust stammt aus dem separaten Entwurf VI.
+~https://arxiv.org/abs/1508.04784|arXiv 1508.04784
+#17   Eine interaktive Darstellung
+U. Schwebinghaus, Heeren Primzahl-Symbolalgorithmus, Seite 2, Dust. Die Darstellung auf Fraktalwelt eignet sich für den Vergleich mit Originalbild 10. Beim Betrachten lohnt es sich, die Lage des ersten Kästchens und die Breite jedes Umlaufs getrennt zu verfolgen.
+~https://fraktalwelt.de/myhome/heeren-g_2.htm|Fraktalwelt   /   Heeren Primzahl-Symbolalgorithmus
+@|Weiterführende Literatur zu X bis XX
+#Endlicher Schritt und unendliches Wort
+Für die Begriffe und Rechnungen des zehnten Kapitels siehe die Arbeiten VII und VIII im Anhang. Der Übergang vom endlichen Restklassenmuster zu einem Signal auf den ganzen Zahlen setzt jeweils eine Festlegung des Ursprungs voraus.
+#Sieb, Abstände und räumliche Überdeckung
+Die Artikel IX bis XVI enthalten die Literaturhinweise zu den Kapiteln XI bis XVIII. Besonders hilfreich für den Vergleich mit anderen Sieben ist die Frage, ob Verschiebungen der einzelnen Filter zugelassen werden.
+~https://arxiv.org/abs/1706.00317|Ziller und Morack   /   Teilbarkeit in gepaarten Progressionen
+~https://arxiv.org/abs/1802.07604|Ford und Mitautoren   /   Große Lücken in gesiebten Mengen
+#Treffer und analytische Untergrenzen
+H. Diamond, H. Halberstam und H.-E. Richert, Combinatorial sieves of dimension exceeding one. Journal of Number Theory 28 (1988), 306–346. Für die Intervallaussage in Kapitel XX siehe den Beweis von Proposition 3.2 bei Daniel E. Martin. Die Proposition selbst behandelt eine andere Funktion.
+~https://arxiv.org/pdf/2110.06973#page=7|Daniel E. Martin   /   Bounds on entries in Bianchi group generators
+~https://terrytao.wordpress.com/2015/01/21/254a-notes-4-some-sieve-theory/|Terence Tao   /   Siebtheorie und Bonferroni-Ungleichungen
+~https://arxiv.org/abs/1407.4897|D. H. J. Polymath   /   Varianten des Selberg-Siebs, Abschnitt 8 zur Parität
+Die beiden Feldbücher, die Papierstreifen und die endlichen Vergleiche der Primzahlfamilien lassen sich mit windows.py im Begleitpaket nachrechnen.
+@|Der erste mögliche Teiler
+#Zu Sophie Germain und Marin Mersenne
+Samuel S. Wagstaff, Jr., Divisors of Mersenne Numbers, Mathematics of Computation 40 (1983), 385–397, insbesondere Abschnitt 2. Die Einschränkung der möglichen Teiler ist elementar. Die Häufigkeitsbetrachtungen in dieser Arbeit sind heuristisch.
+~https://mathworld.wolfram.com/SophieGermainPrime.html|Eric W. Weisstein   /   Sophie Germain Prime, MathWorld
+~https://mathworld.wolfram.com/MersennePrime.html|Eric W. Weisstein   /   Mersenne Prime, MathWorld
+#Eine letzte Rechnung mit dem Bleistift
+Sei p eine ungerade Primzahl und q = 2p + 1 ebenfalls prim. Wie lässt sich voraussagen, ob q die Mersenne-Zahl trifft? Schreibe die geraden Zahlen 2, 4, …, 2p auf. Ziehe von jedem Eintrag oberhalb von p die Zahl q ab.
+Für p = 5 entsteht die Zeile 2, 4, −5, −3, −1. Die Beträge sind genau die Zahlen von 1 bis 5. Das gilt allgemein. Die unveränderten Einträge liefern die geraden Zahlen bis p. Die geänderten liefern die ungeraden in umgekehrter Reihenfolge.
+Es gibt (p + 1)/2 Minuszeichen. Multipliziere alle Einträge modulo q. Auf beiden Seiten lässt sich p! kürzen, denn q ist größer als p. Nenne die Zahl der Minuszeichen h.
+=2ᵖ ≡ (−1)ʰ    (mod q)
+Bei p = 5 ergeben drei Minuszeichen den Rest −1, bei p = 11 sechs Minuszeichen den Rest +1. Für eine ungerade Sophie-Germain-Primzahl p trifft 2p + 1 also genau dann, wenn p bei Division durch vier den Rest drei lässt. Das ist der Spezialfall des gaußschen Lemmas für die Zahl 2.
+@Forschung|Die sechzehn Forschungsarbeiten
+#I   Der Staub der Primorialperioden
+Wie groß ist eine Menge, wenn ihr in jeder Generation weitere Stücke fehlen? Wir teilen ein Intervall nach den aufeinanderfolgenden Primzahlen und verfolgen nur die offenen Teilintervalle. Die Zahl der Kinder pro Elternteil wächst. Zugleich sinkt der Anteil, der vom ursprünglichen Intervall noch übrig ist.
+=Anteil nach Stufe p = ∏ (1 − 1/q)   für Primzahlen q ≤ p
+Das Produkt geht gegen null. Im logarithmischen Vergleich mit der Intervallbreite fällt dieser Verlust viel schwächer ins Gewicht. Die in Artikel I untersuchten Grenzmengen haben Hausdorff-Dimension eins und Länge null. Für die geometrische Aussage muss feststehen, wie die Kinder im Elternintervall liegen. Kapitel IX führt vom Zählen zu diesem Schritt.
+#II   Zulässige Muster im Siebrad
+Eine feste Liste von Abständen kann eine beliebige gemeinsame Verschiebung erfahren. Bei einer Primzahl q scheitert die gesamte Liste genau dann an jeder Lage, wenn ihre Reste alle Klassen modulo q belegen. Fehlt bei jedem Filter mindestens ein Rest, verbindet der chinesische Restsatz die einzelnen Ausweichmöglichkeiten für jede endliche Filterliste.
+Diese Prüfung reduziert sich für eine Liste mit k Einträgen auf die Primzahlen bis k. Größere Primzahlen haben mehr Klassen als die Liste Elemente. Die Zählung in Kapitel VI nutzt genau diese Endlichkeit.
+>Ein zulässiger Satz von Stellen darf gemeinsam frei bleiben. Für ein exaktes Wort müssen zusätzlich alle übrigen Stellen getroffen sein.
+@|Lage und Überlagerung
+#III   Eine dauerhafte Benachteiligung des a
+Lege ein Fenster an jeder möglichen Stelle einer Periode an. Jeder freie Start erscheint bei derselben Anzahl von Verschiebungen im Fenster. Die mittlere Zahl freier Starts ist daher die Zahl der geprüften Startplätze mal der Dichte der freien Starts. Welche Fenster stark vom Mittel abweichen, hängt von den Abständen zwischen den Starts ab.
+Im Automaten entscheidet der bisherige Verlauf über die Ausrichtung. Das Fenster wird niemals ausgelost. Selbst ein sehr kleiner Anteil leerer Fenster gestattet daher keine Aussage über das eine tatsächlich besuchte Fenster. Die Arbeit vergleicht diese beiden Fragestellungen und untersucht, was eine Zufallsausrichtung über ein mögliches dauerhaftes Defizit verraten kann.
+#IV   Multiplex-Siebe und Parität
+Nach der Vorsiebung seien N Paare übrig. H zähle ihre zusammengesetzten Seiten und C die Paare mit zwei zusammengesetzten Seiten. Dann folgt durch Eintragen der vier möglichen Seitentypen
+=T = N − H + C.
+Bei festem H ändert jede weitere Zusammenlegung zweier Seitenverluste in einem Paar die Zahl T um eins. Eine Schätzung für jede Seite getrennt kann darum die gemeinsame Lage verfehlen. Ein Register für die Parität der Anzahl der Primfaktoren liefert eine zusätzliche Einzelinformation. Die entscheidende gemeinsame Abschätzung muss weiterhin bewiesen werden.
+>In Kapitel XX werden mehrere Markierungen derselben Seite ebenfalls gezählt. Dort ändert sich deshalb der Korrekturterm.
+@|Was in den Markierungen steckt
+#V   Arithmetische Information im Multiplex-Sieb
+In einer Zerlegung in Primfaktoren trage für jeden verschiedenen Faktor eine Zeile ein. Zeichne so viele Kästchen, wie sein Exponent angibt. Die Länge der ersten Spalte zählt die verschiedenen Primteiler, die zweite die Teiler mit Exponent mindestens zwei und so weiter.
+Die Summe der Spaltenlängen ist Ω, die Zahl der Primfaktoren mit Wiederholung. Die Differenz zweier aufeinanderfolgender Spaltenlängen liefert die Anzahl der Exponenten einer bestimmten Größe. Das ganze Diagramm bestimmt also die Exponenten bis auf ihre Reihenfolge. Welche Primzahl in welcher Zeile stand, ist dabei verloren gegangen.
+Bei beschränkter Zahlengröße braucht man nur endlich viele Spalten. Artikel V untersucht genauer, welche Zusatzmessungen unter der gegebenen Größenbeschränkung entbehrlich sind.
+#VI   Die Zetafunktion der Lücken
+Die Länge aller übrig gebliebenen Stücke beantwortet eine andere Frage als die Verteilung der herausgeschnittenen Stücke. Fasse für jede zusammenhängende Lücke ihre Länge ℓ auf und summiere die Potenzen ℓ hoch s über alle Lücken.
+Bei s = 1 werden einfach Längen addiert. Liegen die Lücken disjunkt im Einheitsintervall, ist die Summe höchstens eins. Das gilt auch für den Betrag der Summanden auf der Geraden mit Realteil eins. Daraus folgt noch keine analytische Fortsetzung über die Gerade.
+Artikel VI untersucht für die dort festgelegten Anordnungen eine natürliche Grenze der Fortsetzung. Entscheidend ist, wann benachbarte gestrichene Teilintervalle zu einer einzigen Lücke zusammenwachsen.
+@|Ein Signal und ein Stammbaum
+#VII   Auf welcher Seite fällt der erste Treffer?
+Für den Filter p erfüllen die Mittenindizes k zwei verschiedene Gleichungen. Links gilt 6k ≡ 1, rechts 6k ≡ −1 modulo p. Die kleinste treffende Primzahl legt die Richtung fest. Eine spätere Markierung kann diesen Eintrag nicht mehr ändern.
+Für eine feste Siebtiefe erhält man ein periodisches Signal. Den Fehler der abgeschnittenen Folge kontrolliert der Anteil der noch freien Paare. Kapitel X leitet daraus die mittlere Häufigkeit ab. Der Fachartikel geht weiter und untersucht die Frequenzen und ihre Intensitäten.
+Eine Änderung an Stellen der Dichte null kann bei beschränkten Signalen in solchen Mittelwerten unsichtbar bleiben. Die scharfen Linien des Ersttreffersignals sind daher kein Beugungssatz über die Primzwillinge selbst.
+#VIII   Unendliche Abstammung und endliche Stabilität
+Für einen offenen Paarstart sind beim nächsten Primfilter p genau zwei seiner p Fortsetzungen gesperrt. Man kann also immer weiter eine freie Fortsetzung wählen. Bei jeder Wahl bleibt der alte Rest erhalten. Die kleinste positive Zahl, die all diese endlich vielen Bedingungen erfüllt, kann dabei immer größer werden.
+Das ist der Unterschied zwischen einer Folge verträglicher Reste und der Geschichte einer festen Adresse. Bei einer festen Zahl endet die Entscheidung am Kopf. Bei einer Folge von Resten kann die Adresse mit jeder Verfeinerung wechseln.
+>Welche Fortsetzungen gelangen tatsächlich rechtzeitig in die beiden Fenster? Die Zahl der Zweige allein beantwortet diese Frage nicht.
+@|Vom Wort zum Quadrat
+#IX   Das Alphabet der 253 Buchstaben
+Lege den Schnitt vor die 7. Die freien Plätze 7, 11, 13, 17, 19, 23, 29 und 31 haben modulo 7 genau einen doppelt vorkommenden Rest. Die beiden Vertreter 17 und 31 gehören zu verschiedenen Paaren. Damit erklärt sich, weshalb die beiden unzulässigen Wörter mit nur einer fehlenden Stelle jeweils zwei Paare behalten.
+Vor dem Ausschluss zählt das Polynom 4(3 + u)³ die Auswahlen nach intakten Paaren. Nach dem Ausschluss lautet es
+=108 + 108u + 34u² + 3u³.
+Setze u = 1, um die Wörter zu zählen. Die Entwicklung der tatsächlichen Blockzahlen verlangt eine weitere Rechnung. Kapitel XI gibt die Rekursion ab der 11 an.
+#X   Jenseits des Quadrats
+Zwischen n² und n³ hat eine noch offene zusammengesetzte Zahl genau zwei Primfaktoren mit Wiederholung. Bei einem Paar mit zwei solchen Seiten schränkt der Abstand zwei die möglichen Zerlegungen ein.
+Sei q der erste treffende Filter und (q + u)(q + v) die andere Seite. Wegen des Abstands ist uv um zwei von einem Vielfachen von q entfernt. Beide Zuwächse sind gerade. Deshalb kann das Vielfache nicht q selbst sein. Das kleinste mögliche positive Vielfache ist 2q.
+Die Abschätzung aus Kapitel XII erzwingt so einen Abstand vom Quadrat. In einem Bereich, in dem zwei Verluste ausgeschlossen sind, genügt bereits die Anzahl der verlorenen Seiten für die exakte Paarbilanz.
+@|Vergleiche von Populationen
+#XI   Der Partnerquotient
+Eine Primzahl und eine Semiprimzahl können nach der Vorsiebung beide das Zeichen L tragen. Vergleiche innerhalb jeder Gruppe den Anteil der Zahlen, die ihren Partner behalten. Der Quotient dieser Anteile ist K. Das Verhältnis der Gruppengrößen E/P heißt ρ.
+Die beiden Vergleichswerte 1 und ρ haben verschiedene Bedeutungen. Bei K = 1 sind die Partneranteile gleich. Bei K = ρ halten sich die reinen Paare PP und EE die Waage. Für eine zwillingsfreie Population muss bei definiertem Quotienten K ≤ ρ gelten.
+Die Arbeit zerlegt den Partnervergleich nach dem zuletzt angewendeten Filter. Eine Kontrolle der frühen Faktoren reicht nur so weit, wie der Partner bereits geprüft ist. Dieser Vorbehalt ist für die Auswertung großer Versuche wichtig.
+#XII   Populationsdynamik des Automaten
+Markiere jedes Paar durch seine Adressen und führe für die Zone zwischen Quadrat und Kubus ein Bestandsbuch. Trage Zugänge, Verluste und Übergänge in Sicherheit getrennt ein. Bei gleichzeitigen Ereignissen muss feststehen, ob die neue Markierung bereits berücksichtigt wurde.
+=Bestandsänderung = Zugänge − Verluste − sichere Übergänge
+Diese Gleichung gilt ohne Annahme statistischer Unabhängigkeit. Sie ist aber kein Vorhersagemodell, solange die drei Ströme noch von den einzelnen Adressen abhängen. Die in Kapitel XIV fehlende Verlustzeit illustriert, wie eine arithmetische Bedingung eine sichtbare Lücke im Zeitdiagramm erzeugt.
+@|Was ein Produkt verrät
+#XIII   Die Reichweite einer endlichen Produkttabelle
+Alle Köpfe der Tabelle sind zu W teilerfremd und höchstens K = W + p. Die erste Primzahl R oberhalb von K kommt in keinem dieser Köpfe vor. Das Produkt mit der nächsten Siebprimzahl q ergibt daher eine freie zusammengesetzte Zahl ohne Karte.
+Für kleinere Produkte muss man noch begründen, dass man mehrere kleine Primfaktoren auf zwei zulässige Köpfe verteilen kann. Die Gruppierung an der Schwelle √K in Kapitel XV liefert diesen Schritt unter der dort genannten Größenbedingung.
+Eine zweite Rechnung zählt die Treffer von q über einen langen Streifen. Nur ein kleiner Anteil muss dabei in der Nähe liegen. Um die Belastung der nahen Paare zu beurteilen, ist jedoch deren eigene Zahl der passende Nenner.
+#XIV   Von Produktzellen zu Primzwillingen
+Ein echter Primteiler einer Seite bestimmt über seinen Rest modulo 6 den nächsten Paarstart. Bei jedem Schritt sinkt der Start. Die beiden Nachbarn am Ende eines fortgesetzten Abstiegs sind prim.
+Umgekehrt kann ein fester Teiler an beliebig vielen Ausgangsadressen auftreten. Das zeigt bereits die wiederholte Teilbarkeit durch 353 im Beispiel aus Kapitel XVI. Die Arbeit betrachtet darüber hinaus ganze Familien von Wegen, die zu denselben bekannten Blättern zurückkehren.
+>Für die Zwillingsfrage wäre eine Schranke für die Zahl verschiedener Endpaare nötig. Die Zahl der Wege kann wachsen, obwohl ihre Ziele gleich bleiben.
+@|Der letzte Filter und die Poren
+#XV   Der letzte Filter zwischen Primzahlquadraten
+Zwischen den Quadraten aufeinanderfolgender Primzahlen p und q benötigen wir nach der Vorsiebung nur noch den Filter p. Für einen Verlust muss eine Seite als Produkt pr mit q ≤ r < q²/p vorkommen. Eine solche Stelle kann nur einem ausgerichteten Paar angehören.
+Damit kann man den Schaden des letzten Filters vorab begrenzen. Die Arbeit verbindet die Fenster über mehrere aufeinanderfolgende Primzahlen. Die Summe der benachbarten Abstände vereinfacht sich, weil sich alle inneren Primzahlen wegheben. Offen bleibt die entscheidende unabhängige Untergrenze für die Zahl der ankommenden Paare.
+#XVI   M-Bäume und Poren
+Verschiebe die Poren um ganze Vielfache der Periode. Die alten Markierungen gehen mit. Jede neue Primzahl sieht die Verschiebung in ihren eigenen Restklassen. Die Entfernung zweier Poren entscheidet, ob derselbe Filter beide treffen kann.
+Für jedes Gewichtssystem aus nichtnegativen Zahlen lässt sich die größte treffbare Gewichtssumme je Filter bestimmen. Bleibt die Summe dieser Maxima unter dem Gesamtgewicht, ist eine vollständige Überdeckung unmöglich. Die Rechnung mit dem Gewicht null in Kapitel XVIII zeigt, wie die Konkurrenz zweier Filter die Abschätzung verbessert.
+>Auf den folgenden Seiten stehen alle sechzehn Forschungsarbeiten im englischen Original. Über die Kopfzeile geht es zurück zu den deutschen Kurzfassungen.

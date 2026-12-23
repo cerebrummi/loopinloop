@@ -1,0 +1,551 @@
+@1|Der Zustandsraum
+#Definition 1.1   Band mit beweglichem Ursprung
+Die Kreislage einer Zelle allein sagt noch nicht, welche Zahl sie bezeichnet. Wir versehen das Wort deshalb mit einem Ursprung. Nach Schritt n liegt dieser bei n + 1. Für jede positive Stufe definieren wir
+$W_n=\prod_{p\le n}p,\qquad c_n:\{0,\ldots,W_n-1\}\longrightarrow\{\mathrm L,\mathrm M\}.
+In Produkten und Summen mit dem Index p sind stets Primzahlen gemeint. Das leere Produkt ist eins. Mit c₁(0) = L und der Sonderausgabe ONE ist die Initialisierung vollständig. Wir setzen jedes Wort periodisch auf alle ganzzahligen Indizes fort.
+#Vom Index zur Zahl
+Die Zelle j steht im aktuellen Umlauf für n + 1 + j. Umgekehrt liest man für eine beliebige Zahl x rechts von n die folgende Zelle ab.
+$j_n(x)=(x-n-1)\bmod W_n,\qquad 0\le j_n(x)<W_n.
+Die Gleichheit zweier Zellindizes entspricht genau der Kongruenz der beiden Zahlen modulo der Breite. Die Zuordnung zum ersten Umlauf wählt aus jeder Restklasse einen einzigen Vertreter aus.
+#Ausgabe vor der Aktualisierung
+Im nächsten Schritt wird n + 1 geprüft. Der Automat verwendet dafür genau ein Zeichen des alten Wortes. Wir schreiben die Vorschrift mit n als neuer Schrittzahl.
+$E_n=\begin{cases}\mathrm P,&c_{n-1}(0)=\mathrm L,\\ \mathrm M,&c_{n-1}(0)=\mathrm M.\end{cases}\qquad(n\ge2)
+Ob diese Ausgabe tatsächlich die Primzahlen erkennt, muss aus der Dynamik folgen. Die Produktformel für die Breite dient vorerst als Sollwert. Für die Konstruktion genügen die alte Länge und die Ausgabe.
+@1|Die drei Operatoren
+#Definition 1.2   Aktualisierung bei Schritt n
+Sei w das bisherige Wort der Länge W. Die linke Rotation S entfernt das erste Zeichen und hängt es rechts an. Die Expansion X erzeugt genau n Exemplare des gedrehten Wortes. Die Indizes beginnen bei null.
+$(Sw)(j)=w((j+1)\bmod W),\qquad (X_n v)(j)=v(j\bmod W),\quad 0\le j<nW.
+In der ersten Formel läuft j nur bis W − 1. Nach der Rotation gehört Index null zur Zahl n + 1. Der Filter muss folglich genau die Indizes j mit n als Teiler von j + 1 besuchen.
+$(F_n u)(j)=\begin{cases}\mathrm M,&j\equiv-1\pmod n,\\u(j),&\text{sonst}.\end{cases}
+Die erste besuchte Zelle hat Index n − 1 und bezeichnet die Zahl 2n. Die letzte hat Index nW − 1 und bezeichnet n(W + 1). Bereits vorhandene M bleiben unverändert.
+#Die Reihenfolge als Funktionskomposition
+$c_n=\begin{cases}(F_n\circ X_n\circ S)(c_{n-1}),&E_n=\mathrm P,\\ S(c_{n-1}),&E_n=\mathrm M.\end{cases}
+Kompositionen liest man von rechts nach links. Zeitlich gilt also Weiterrücken, Kopieren, Streichen. Bei der 5 stehen nach dem Weiterrücken die Zellen für 6 bis 11. Die beiden neuen M liegen im langen Wort bei den Indizes 19 und 29.
+Würde man schon im kurzen Wort nur die 10 markieren und dieses Ergebnis kopieren, blieben 25 und 35 frei. Der Grund liegt in den verschiedenen Perioden. Die Filterbedingung hat Periode fünf, das alte Wort Periode sechs. Erst nach 30 Stellen stimmen beide Phasen wieder überein.
+@1|Warum die Ausgabe stimmt
+#Satz 1.3   Bandinvariante
+Nach jedem Schritt n ist die Wortlänge gleich Wₙ. Für alle ganzen x größer als n gilt gleichzeitig
+$c_n(j_n(x))=\mathrm L\quad\Longleftrightarrow\quad\gcd(x,W_n)=1.
+Außerdem ist für jedes n ab 2 die Ausgabe P genau dann erreicht, wenn n prim ist.
+#Beweis durch vollständige Induktion
+Für n = 1 ist jede Zahl zur Breite eins teilerfremd. Das einzige L repräsentiert alle künftigen Stellen. Nehmen wir nun beide Aussagen über das Band nach Schritt n − 1 an. Der bisherige Kopf bezeichnet n. Deshalb gilt
+$c_{n-1}(0)=\mathrm L\quad\Longleftrightarrow\quad p\nmid n\ \text{für alle Primzahlen }p<n.
+Eine zusammengesetzte Zahl n hat einen Primteiler unterhalb von n. Eine Primzahl hat keinen. Damit ist die Ausgabe bereits vor den neuen Bandoperationen bewiesen.
+Für jede verbleibende Zahl x sinkt der Index beim Weiterrücken modulo der alten Breite um eins. Das bisherige Zeichen bleibt ihr dadurch zugeordnet. Im zusammengesetzten Fall ist die Breite unverändert und die Induktion abgeschlossen.
+Im Primfall hält das Kopieren diese Zuordnung aufrecht. Die neue Länge ist n mal die alte Breite. Weil n die neue Länge teilt, bezeichnet jede vom Filter besuchte Zelle ausschließlich Vielfache von n, einschließlich aller späteren Umläufe. Für die freien Zahlen verbleibt die Bedingung
+$\gcd(x,W_{n-1})=1\ \text{ und }\ n\nmid x\quad\Longleftrightarrow\quad\gcd(x,nW_{n-1})=1.
+Das ist die Behauptung für Schritt n. Die Induktion zeigt zugleich, warum die Maschine die Primzahlen zur Steuerung ihres Wachstums selbst liefern kann.
+@1|Periode und Speicherbedarf
+#Satz 1.4   Minimalität der Periode
+Für n ab 2 besitzt die periodische Fortsetzung der L-M-Folge keine kleinere positive Periode als Wₙ. Das gilt bei jeder Wahl des Bandanfangs.
+Angenommen, eine Periode d wäre durch einen Primfaktor p von Wₙ nicht teilbar. Wir suchen eine freie Zahl x, die durch Addition von d auf ein Vielfaches von p fällt. Dazu stellen wir die Bedingungen
+$x\equiv-d\pmod p,\qquad x\equiv1\pmod q\quad(q\mid W_n,\ q\ne p,\ q\text{ prim}).
+Der chinesische Restsatz liefert eine Lösung und durch Addition ganzer Perioden eine Lösung oberhalb von n. Sie meidet alle Primteiler der Breite. Dagegen ist x + d durch p teilbar. Das widerspricht der Periodizität. Also teilt jede beteiligte Primzahl d. Ihr Produkt teilt d ebenfalls.
+#Folgerung für eine explizite Speicherung
+Die Tschebyschow-Funktion ist die Summe der natürlichen Logarithmen der Primzahlen bis n. Der Primzahlsatz in dieser Form ergibt
+$\log W_n=\vartheta(n)=\sum_{p\le n}\log p\sim n,\qquad W_n=\exp(n+o(n)).
+Ein Programm, das jede Zelle durch ein Bit darstellt, benötigt schon bei der 29 genau 6 469 693 230 Bits für einen Umlauf. In ganzen Bytes sind das aufgerundet 808 711 654 Bytes. Zusätzliche Register und Arbeitskopien kommen hinzu.
+Minimalität der Periode ist eine Aussage über Wiederholungen im Wort. Die Formel mit dem größten gemeinsamen Teiler gibt zugleich eine viel kürzere Beschreibung. Aus dem Periodensatz folgt daher keine allgemeine Speicheruntergrenze für Programme, die nur einzelne Zellen berechnen.
+@2|Die Übergangsmatrix
+#Satz 2.1   Zählung in absoluten Koordinaten
+Wir betrachten eine vollständige Periode ab Breite sechs. Ihre Blöcke beginnen bei x gleich 5 modulo 6. Sei v der Spaltenvektor der Anzahlen in der Reihenfolge a, b, c, d. Für den nächsten Primfilter q gilt
+$v'=M_qv,\qquad M_q=\begin{pmatrix}q-2&0&0&0\\1&q-1&0&0\\1&0&q-1&0\\0&1&1&q\end{pmatrix}.
+Zum Beweis fixieren wir einen Start x und betrachten die q Zahlen x + jW für j von null bis q − 1. Da W modulo q invertierbar ist, durchlaufen diese Zahlen alle Reste genau einmal. Für ein a liegen die beiden Treffer bei
+$j_{\rm links}\equiv-xW^{-1},\qquad j_{\rm rechts}\equiv-(x+2)W^{-1}\pmod q.
+Die Differenz ist modulo q von null verschieden. Beim linken Treffer entsteht c, beim rechten b. Die anderen Kinder bleiben a. Hat nur eine Seite ein L, so wechselt genau ein Kind zu d. Ein d bleibt in allen Kopien ein d. Das beweist jede Spalte der Matrix.
+#Spektrum und Bedeutung
+Die Dreiecksform liefert unmittelbar das charakteristische Polynom
+$\det(\lambda I-M_q)=(\lambda-q+2)(\lambda-q+1)^2(\lambda-q).
+Der größte Eigenwert der vollständigen Zählmatrix ist q. Er gehört zum Wachstum der Gesamtzahl der Blöcke. Der Faktor q − 2 beschreibt die a-Komponente. Nach Normierung durch q beträgt ihr Faktor 1 − 2/q. Diese drei Größen beantworten verschiedene Fragen über dieselbe Population.
+@2|Die vier Dichten
+#Satz 2.2   Gemeinsame Eigenkoordinaten
+Man kann alle Übergänge gleichzeitig vereinfachen. Schreiben wir A, B, C, D für die vier Anzahlen und bilden die Summen links frei, rechts frei und insgesamt. Die Transformation ist invertierbar, denn B und C erhält man durch Subtraktion von A und D anschließend aus der Gesamtsumme.
+$\begin{pmatrix}A'\\A'+B'\\A'+C'\\A'+B'+C'+D'\end{pmatrix}=\operatorname{diag}(q-2,q-1,q-1,q)\begin{pmatrix}A\\A+B\\A+C\\A+B+C+D\end{pmatrix}.
+Damit folgt auch, dass die Zählmatrizen paarweise kommutieren. Die einzelnen Trefferorte sind in diesen Summen nicht mehr enthalten.
+#Explizite Lösung
+Bei Breite sechs ist der Ausgangsvektor (1, 0, 0, 0). Teilen wir alle Anzahlen durch die Zahl Wₙ/6 der Blöcke, so liefern die vier unabhängigen Produkte
+$R_n=\prod_{5\le p\le n}\left(1-\frac1p\right),\qquad U_n=\prod_{5\le p\le n}\left(1-\frac2p\right).
+$(f_a,f_b,f_c,f_d)=(U_n,\ R_n-U_n,\ R_n-U_n,\ 1-2R_n+U_n).
+Bei n = 7 sind R und U gleich 24/35 und 15/35. Wir erhalten wieder 15, 9, 9 und 2 Blöcke. Insbesondere stimmen die Häufigkeiten von b und c auf jeder vollständigen Periode überein.
+Die Bezeichnung S-adisch verweist hier auf wechselnde Regeln. Die Matrix allein ist keine Vorschrift zur Anordnung der Kinder. Für eine geordnete Ersetzung muss man den Startrest oder die Filterphase mitführen. Andernfalls kann dasselbe a sein b an verschiedenen Stellen erzeugen.
+@2|Die Konstante vor dem Logarithmus
+#Satz 2.3   Asymptotik der Paarmaske
+Wählen wir eine Startzahl gleichverteilt aus allen Resten modulo Wₙ, so ist die Überlebenswahrscheinlichkeit Vₙ eines Paars gleich Uₙ/6. Modulo 2 bleibt ein Rest, modulo 3 ebenfalls einer. Für jede weitere Primzahl bleiben p − 2 Reste. Der chinesische Restsatz multipliziert diese Anteile.
+$V_n=\frac12\prod_{3\le p\le n}\left(1-\frac2p\right).
+Zum Vergleich mit zwei einzeln gesiebten Zahlen dividieren wir bei jeder ungeraden Primzahl durch das Quadrat der Einzeldichte. Der Quotient ist
+$\frac{1-2/p}{(1-1/p)^2}=1-\frac{1}{(p-1)^2},\qquad C_2=\prod_{p>2}\left(1-\frac{1}{(p-1)^2}\right).
+Die Summe der abgezogenen Terme konvergiert. Durch Logarithmieren folgt die Konvergenz des Produktes gegen eine positive Zahl. Bei 2 ist der Quotient gleich zwei. Der Mertenssche Produktsatz liefert mit der Euler-Konstanten γ
+$V_n\sim\frac{2C_2 e^{-2\gamma}}{(\log n)^2},\qquad f_a\sim\frac{12C_2 e^{-2\gamma}}{(\log n)^2}.
+Die Konstante in der zweiten Formel beträgt rund 2,4973. Die erste Formel zählt pro Zahlenplatz, die zweite pro Buchstabe. Der Faktor sechs stammt ausschließlich aus der Ausrichtung.
+#Wo der Übergang zur Primzahlfrage scheitert
+Die Rechnung mittelt exakt über Wₙ Starts. Für ein kurzes Fenster an einem festen Ort ist ein eigener Fehlerterm nötig. Er kann größer als der erwartete Bestand sein. Kapitel VII berechnet die dafür maßgebliche zweite Momentensumme.
+@3|Zwei Bäume und eine Abbildung
+#Definition 3.1   Startmenge und Produktbild
+Für eine Primorialbreite W ab sechs definieren wir zwei endliche Mengen. Alle Rechnungen in ihnen erfolgen modulo W. Die erste Menge enthält lebende Starts, die zweite ihre Produktreste.
+$A_W=\{x\in\mathbb Z/W\mathbb Z:\gcd(x(x+2),W)=1\},\quad B_W=\pi_W(A_W),\quad \pi_W(x)=x(x+2).
+Wenn q die nächste Primzahl ist, so reduziert die Abbildung r jede Klasse modulo qW auf ihre Elternklasse modulo W. Weil Reduktion mit Addition und Multiplikation verträglich ist, gilt
+$r\circ\pi_{qW}=\pi_W\circ r\qquad\text{auf }A_{qW}.
+Das erklärt, warum sich die Vorgängerspalte im Dateinamen arithmetisch prüfen lässt. Die Gleichung garantiert die Verträglichkeit der beiden Bäume. Sie garantiert keine eindeutige Rückrichtung.
+#Satz 3.2   Verzweigungszahlen
+Für eine ungerade Primzahl q nehmen wir die Mitte u = x + 1. Die erlaubten Mitten bilden den Restklassenkörper ohne die beiden Elemente 1 und −1. Das Produkt ist u² − 1. Aus der Nullteilerfreiheit des Körpers folgt
+$u^2=v^2\quad\Longleftrightarrow\quad (u-v)(u+v)=0\quad\Longleftrightarrow\quad v=\pm u.
+Null hat nur ein Urbild unter dem Quadrieren, alle übrigen angenommenen Quadrate haben zwei. Die zulässigen Mitten ergeben damit (q − 1)/2 verschiedene Produkte. Durch den chinesischen Restsatz kann jede dieser Entscheidungen mit jedem alten Produktrest verbunden werden. Jeder Start hat q − 2 Kinder, jeder Produktrest genau (q − 1)/2.
+@3|Wie viele Starts in einer Spalte liegen
+#Satz 3.3   Exakte Fasergröße
+Wir nennen die Menge aller Starts über demselben Produktrest b eine Faser. Für jeden Rest b im Produktbild ist ihre Größe eine Zweierpotenz.
+$|\pi_W^{-1}(b)|=2^{k(b)},\qquad k(b)=\#\{p\mid W:\ p>2,\ b\not\equiv-1\pmod p\}.
+Denn bei jeder ungeraden Primzahl ist die Gleichung für die Mitte genau dann ein Fall mit nur einer Lösung, wenn b + 1 verschwindet. Andernfalls gibt es zwei Lösungen, da b im Bild liegt. Modulo zwei ist der Start eindeutig. Der chinesische Restsatz kombiniert die lokalen Lösungen bijektiv.
+#Ein Polynom für den ganzen Baum
+Wir sammeln die Produktspalten nach der Zahl ihrer freien Vorzeichen. Bei jeder ungeraden Primzahl gibt es einen lokalen Rest ohne Wahl und (p − 3)/2 lokale Reste mit je zwei Vorzeichen. Deshalb gilt
+$G_W(t)=\sum_{b\in B_W}t^{k(b)}=\prod_{\substack{p\mid W\\p>2}}\left(1+\frac{p-3}{2}t\right).
+Bei t = 1 zählt dieses Polynom die Produktspalten. Bei t = 2 gewichtet es jede Spalte mit der Zahl ihrer Starts. So erscheinen beide Bäume als zwei Auswertungen desselben Polynoms.
+$G_{210}(t)=(1+t)(1+2t)=1+3t+2t^2.
+Eine der sechs Spalten trägt genau einen Start, drei tragen je zwei und zwei tragen je vier. Zusammen sind das 1 + 6 + 8 = 15. Die mittlere Belegung 15/6 würde diese Unterschiede verdecken. Eine Gleichverteilung der Starts würde also bereits aus geometrischen Gründen ungleiche Produktspalten erzeugen.
+@3|Das zweite Moment der Belegung
+#Folgerung 3.4   Ein Maß für Zusammenlegungen
+Wie oft landen zwei verschiedene Starts im selben Produktrest? Dazu zählen wir erst geordnete Paare einschließlich der Diagonale. Eine Spalte mit h Starts liefert h² solcher Paare. Nach Satz 3.3 ist die gesuchte Summe eine weitere Auswertung desselben Polynoms.
+$\sum_{b\in B_W}|\pi_W^{-1}(b)|^2=G_W(4),\qquad D_W=\frac{G_W(4)-G_W(2)}2.
+D zählt ungeordnete Paare verschiedener Starts mit gleichem Produktrest. Wir ziehen die Diagonale ab und teilen durch zwei, weil die Reihenfolge der beiden Starts nicht zählt.
+|W|G(1)|G(2)|G(4)|D
+|6|1|1|1|0
+|30|2|3|5|1
+|210|6|15|45|15
+|2 310|30|135|765|315
+|30 030|180|1 485|16 065|7 290
+#Zwei verschiedene Stichproben
+Wer eine Produktspalte gleichverteilt wählt, erhält als mittlere Belegung G(2)/G(1). Wer einen Start gleichverteilt wählt und dann seine Spalte betrachtet, landet häufiger in großen Fasern. Der zweite Mittelwert beträgt G(4)/G(2).
+Bei Breite 210 ergeben sich 2,5 und 3. Der Unterschied ist die Varianz der Belegung unter gleichverteilten Spalten, geteilt durch deren Mittelwert. Das folgt unmittelbar aus der Formel für die Varianz als zweites Moment minus Quadrat des Mittelwerts.
+Alle Angaben beziehen sich auf zulässige Restklassen einer Periode. Über die Verteilung echter Primzwillinge innerhalb dieser Klassen wird dabei keine Annahme gemacht.
+@3|Rückgewinnung aus einem Produkt
+#Satz 3.5   Eindeutigkeit in den ganzen Zahlen
+Für eine positive ganze Zahl m existiert genau dann ein positiver ganzzahliger Start x mit m = x(x + 2), wenn m + 1 eine Quadratzahl ist. In diesem Fall ist die Lösung eindeutig.
+$m+1=(x+1)^2,\qquad x=\operatorname{isqrt}(m+1)-1.
+Dabei bezeichnet isqrt die abgerundete ganzzahlige Quadratwurzel. Für die Rückrichtung prüfen wir ausdrücklich, ob ihr Quadrat wieder m + 1 ergibt. Da m positiv ist, liegt die Wurzel im Erfolgsfall mindestens bei zwei. Die negative Wurzel liefert keinen positiven Start.
+#Eine endliche Mengengleichheit
+Sei p der größte Primteiler von W. Für das Archiv vergleichen wir je Breite zwei Mengen. Die Sollmenge enthält die Vertreter der zulässigen Startklassen im aktiven Umlauf. Die zweite Menge wird unmittelbar aus der Produktspalte der Datensätze gewonnen. Dabei steht M für die Menge der vollständigen gespeicherten Produkte.
+$S_W=\{p<x\le p+W:\gcd(x(x+2),W)=1\},\quad R_W=\{u-1:u\ge2,\ u^2-1\in M\}.
+Hier durchlaufen x und u ganze Zahlen. Die Prüfung kontrolliert zuerst jedes gefundene Element auf Zugehörigkeit zur Sollmenge. Dann zählt sie die fehlenden Elemente und die größte Vielfachheit eines Treffers. Bei allen fünf Breiten fehlen null Elemente und die maximale Vielfachheit beträgt eins.
+#Wann ist die Prüfung vollständig?
+Eine Datei darf ein und dasselbe Produkt durch eine beliebige seiner Zerlegungen darstellen. Solange für jeden Sollstart das vollständige Produkt enthalten bleibt, ist die Quadratprobe vollständig. Werden nur Produktreste behalten, verhindert bereits D₃₀ = 1 eine allgemeine eindeutige Umkehrung. Hier liegt die genaue Grenze zwischen den beiden Datenformaten.
+@4|Von Restklassen zu Strahlen
+#Definition 4.1   Der aktive Vertreter
+Die Frage aus dem Vortrag vom 31. August 2025, Minute 18, betrifft die Wahl des Anfangs einer Spalte. Für eine Restklasse r modulo Wₙ definieren wir den kleinsten Vertreter oberhalb von n und den zugehörigen Strahl.
+$a_n(r)=n+1+((r-n-1)\bmod W_n),\qquad L_n(r)=a_n(r)+W_n\mathbb N_0.
+Dabei ist der Rest zwischen null und Wₙ − 1 zu wählen. Nach dem Divisionsalgorithmus zerfällt jede Zahl x oberhalb von n eindeutig in den aktiven Vertreter und ein nichtnegatives Vielfaches der Breite. Satz 1.3 liefert damit die disjunkte Vereinigung
+$\{x>n:\gcd(x,W_n)=1\}=\bigsqcup_{r\in(\mathbb Z/W_n\mathbb Z)^\times}L_n(r).
+Für n = 3 und r = 1 ist der aktive Vertreter sieben. Die Ersetzung von 7 durch 1 bei unverändertem Parameterbereich würde ein zusätzliches Element erzeugen. Das ist der mathematische Kern der Unterscheidung zwischen Spaltenkopf und Rest.
+#Satz 4.2   Zerlegung beim Primschritt
+Sei q die nächste Primzahl und a ein bisheriger Spaltenkopf unmittelbar vor q. Durch Division des Parameters t durch q erhält man
+$a+Wt=a+Wi+qWj,\qquad 0\le i<q,\quad j\ge0.
+Genau der Index i gleich −a mal dem Inversen von W modulo q wird getroffen. Ist a gleich q, entfernen wir zuerst die als prim ausgegebene Zahl. Der gestrichene Teilstrahl beginnt dann bei q + qW. Für a = 5 und W = 6 ergibt dies die 35. Die Reihenfolge der Bandoperationen ist damit auch in der Strahlbeschreibung sichtbar.
+@4|Die Schichten nach Faktorenzahl
+#Satz 4.3   Ersttreffer und Semiprimzahlen
+Für m größer als eins bezeichne P⁻(m) den kleinsten Primfaktor und Ω(m) die Anzahl aller Primfaktoren mit Wiederholung. Die beim Filter p neu gestrichenen zusammengesetzten Zahlen bilden genau die Menge
+$D_p=\{pr:r\ge p,\ P^-(r)\ge p\}.
+Jedes Element dieser Menge besitzt den kleinsten Primteiler p und wurde vorher verschont. Umgekehrt hat jede erstmals durch p gestrichene zusammengesetzte Zahl einen Quotienten r ohne kleineren Primteiler. Diese Charakterisierung macht die Mengen paarweise disjunkt.
+Schreiben wir π(u) für die Anzahl der Primzahlen bis u. Unter den Elementen von Dₚ bis X zählen wir genau dann eine Semiprimzahl, wenn r prim ist. Nach Summation über die möglichen Ersttreffer folgt die exakte Formel
+$\#\{m\le X:\Omega(m)=2\}=\sum_{p\le\sqrt X}(\pi(X/p)-\pi(p)+1).
+Der Summand enthält das Quadrat p² genau einmal. Eine Division durch zwei entfällt, da der kleinere Faktor bereits ausgezeichnet ist.
+#Verallgemeinerung auf ein festes Präfix
+Fixieren wir die ersten k − 1 Faktoren einer aufsteigend geordneten Primfaktorfolge, mit Wiederholungen und Produkt d. Sei r eine Primzahl mindestens so groß wie der letzte fixierte Faktor. Für Zahlen m = du mit u mindestens r und kleinstem Primfaktor von u mindestens r gilt
+$m<dr^2\quad\Longrightarrow\quad\Omega(m)=k.
+Denn jeder zusammengesetzte Rest u wäre mindestens r². Bei u = r² scheitert die Folgerung bereits. Das erklärt sowohl die Schärfe der Grenze als auch den Sonderfall d = r = 5 mit der ersten Ausnahme 125.
+@5|Die Algebra der Treffer
+#Satz 5.1   Vom Exponentenprofil zu den Registern
+Schreiben wir m als Produkt von Primzahlpotenzen und bezeichnen mit Hⱼ die Zahl der Exponenten, die mindestens j erreichen. Die Reihenfolge und die Namen der Primzahlen spielen für dieses Profil keine Rolle.
+$m=\prod_{p\mid m}p^{e_p},\quad H_j=\#\{p:e_p\ge j\},\qquad \Omega(m)=\sum_{j\ge1}H_j.
+Für m ab 2 und bei vollständiger Erfassung am Kopf vor dem eigenen Filter lauten die drei Rohzähler des fünften Artikels
+$A=H_1-\mathbf{1}_{\{m\ \mathrm{prim}\}},\qquad B+1=2^{H_2},\qquad C+1=\prod_{p\mid m}\left(1+\left\lfloor e_p/3\right\rfloor\right).
+#Beweis
+Ein Primteiler von m hat seinen Filter genau dann noch nicht aktiviert, wenn er m selbst ist. Beim Quadratzähler sind nur quadratfreie Basen zugelassen. Für jeden Primfaktor mit Exponent mindestens zwei darf man ihn entweder aufnehmen oder weglassen. Alle Entscheidungen sind unabhängig kombinierbar.
+Beim Kubuszähler darf der Exponent der Basis bei p jeden Wert zwischen null und dem abgerundeten Drittel des Exponenten von m annehmen. Die Multiplikation zählt alle Basen. In beiden Fällen ist die Eins mitzuzählen, um das vollständige Produkt zu erhalten.
+#Rückrichtung
+Die Differenz Hⱼ − Hⱼ₊₁ ist genau die Anzahl der Faktoren mit Exponent j. Daher ist die vollständige Folge der Schwellenwerte äquivalent zum Exponentenprofil. Die drei Rohzähler allein müssen diese Folge nicht bestimmen. Ein einzelnes Gegenbeispiel genügt für den Nachweis, wie 8 und 16 im ersten Teil zeigen.
+@5|Welche Größen bleiben bestimmbar?
+#Satz 5.2   Ein Kriterium für Rekonstruktion
+Sei R die Abbildung von einer Menge ganzer Zahlen auf die gespeicherten Registerstände. Eine Größe f kann genau dann allein aus R rekonstruiert werden, wenn sie auf jeder Faser von R konstant ist.
+$\exists g:\ f=g\circ R\quad\Longleftrightarrow\quad R(u)=R(v)\ \Longrightarrow\ f(u)=f(v)\quad\text{für alle }u,v.
+Die Hinrichtung folgt durch Einsetzen. Für die Rückrichtung wählen wir zu jedem erreichten Registerstand einen beliebigen Vertreter und definieren g durch dessen f-Wert. Die Konstanz macht die Wahl des Vertreters unerheblich.
+#Anwendung auf Möbius und Liouville
+Die Möbiusfunktion verschwindet bei einem Quadratfaktor größer als eins. Andernfalls ist ihr Wert das Vorzeichen aus der Anzahl verschiedener Primfaktoren. Im gültigen Bereich m ab 2 ist A = 0 genau das Primzahlsignal. Folglich gilt
+$\mu(m)=\begin{cases}0,&B>0,\\-1,&A=0,\\(-1)^A,&\text{sonst}.\end{cases}\qquad \lambda(m)=(-1)^{\Omega(m)}.
+Die Liouville-Funktion nimmt auf der Faser (1, 1, 1) beide Vorzeichen an. Sie ist aus den drei Rohzählern allein nicht rekonstruierbar.
+#Noch eine Grenze des Exponentenprofils
+Selbst das vollständige Profil (1, 1, 1) dreier verschiedener Primfaktoren unterscheidet 561 und 105 nicht. Nach dem Korselt-Kriterium muss für eine quadratfreie zusammengesetzte Carmichael-Zahl jeder Wert p − 1 die Zahl m − 1 teilen. Bei 561 = 3 × 11 × 17 teilen 2, 10 und 16 die 560. Bei 105 = 3 × 5 × 7 teilt 6 die 104 nicht. Hier ist zusätzliche Information über die Primteiler selbst erforderlich.
+@6|Zulässigkeit und exakte Wörter
+#Definition 6.1   Lokale Hindernisse
+Für eine endliche Menge H ganzzahliger Positionen bezeichnet νₚ(H) die Anzahl verschiedener Reste von H modulo p. Die Menge heißt zulässig, wenn für jede Primzahl p mindestens ein Rest fehlt. Es genügt, Primzahlen bis zur Größe der Menge zu prüfen.
+$\nu_p(H)=|\{h\bmod p:h\in H\}|,\qquad \nu_p(H)<p\quad\text{für jedes }p.
+Sei W eine Primorialbreite und I ein festes Intervall von W aufeinanderfolgenden ganzen Zahlen. Wir schreiben U für die zu W teilerfremden Stellen in I. Ein exaktes Wort mit L-Menge H, einer Teilmenge von U, soll in einem um tW verschobenen Block auf genau diesen relativen Positionen frei sein.
+#Satz 6.2   Charakterisierung dauerhafter Möglichkeit
+Ein solches Wort erscheint auf jeder hinreichend späten Stufe in mindestens einem Block genau dann, wenn H zulässig ist. Der Blockindex t darf von der Stufe abhängen.
+Beweis der Notwendigkeit. Deckt H alle Reste modulo p ab, dann trifft jede Verschiebung wenigstens ein Element von H. Nach Aktivierung von p ist das gewünschte Wort unmöglich.
+Für die Umkehrung reservieren wir für jedes Element u von U außerhalb von H eine eigene Primzahl q größer als W. Dazu setzen wir
+$t\equiv-uW^{-1}\pmod q
+Diese Bedingung löscht u und kein anderes Element des Blocks. Für jede verbleibende neue Primzahl wählen wir eine Restklasse von t, die H verschont. Wegen der Zulässigkeit und der Invertierbarkeit von W ist das möglich. Alte Primzahlen sind bereits durch U berücksichtigt. Der chinesische Restsatz liefert gleichzeitig alle Bedingungen und beliebig große positive Lösungen. Damit liegt der Block bei Bedarf vollständig rechts vom Kopf.
+@6|Ein endliches Zählverfahren
+#Satz 6.3   Einschluss und Ausschluss
+Wir schreiben d für die Größe von U und Q für die Primzahlen bis d, bei denen U selbst alle Reste trifft. Für q in Q und einen Rest a bilden wir die Zelle aller Elemente von U mit diesem Rest. Eine Teilmenge ist bei q genau dann unzulässig, wenn sie jede dieser Zellen trifft.
+$C_{q,a}=\{u\in U:u\equiv a\pmod q\},\qquad \mathcal C_J=\{C_{q,a}:q\in J,\ 0\le a<q\}.
+Sei F(U, C) die Anzahl der Teilmengen von U, die alle Zellen der Familie C treffen. Die gesuchte Zahl zulässiger Teilmengen ist dann
+$A(U)=\sum_{J\subseteq Q}(-1)^{|J|}F(U,\mathcal C_J).
+Eine Auswahl mit k Verletzungen erhält in der Summe das Gewicht (1 − 1) hoch k. Nur bei null Verletzungen beträgt das Gewicht eins. Das beweist die Formel.
+#Wie die inneren Zahlen berechnet werden
+Man wählt ein Element u. Im ersten Zweig nimmt man es auf und entfernt alle bereits getroffenen Zellen. Im zweiten Zweig streicht man es aus sämtlichen Zellen. In beiden Zweigen entfernt man u aus dem Vorrat. Eine leere Zelle liefert null Lösungen. Eine leere Familie liefert alle Teilmengen des Restvorrats.
+Bei Breite 30 und Anfang 1 besteht Q nur aus der 7. Die sechs einfach besetzten Zellen sind erzwungen. Aus der Doppelzelle gibt es drei nichtleere Auswahlen. Folglich ist A = 256 − 3.
+Bei Breite 210 und Anfang 1 bleiben laut Artikel II die Primzahlen 11, 13, 17, 19, 23, 29 und 31. Daraus ergeben sich 128 äußere Summanden. Die große Zahl im ersten Teil ist das Rechenergebnis des Artikels. Die Rekursion beschreibt den Beweisweg unabhängig von der Programmiersprache.
+@7|Ein diskretes Erhaltungsgesetz
+#Satz 7.1   Eintritte und Austritte
+Sei τ(x) gleich eins, wenn x und x + 2 prim sind, andernfalls null. Die Randkonvention verlangt beide Seiten in der Stabilitätszone. Für n ab 4 ist
+$Z(n)=\sum_{x=n+1}^{2n-3}\tau(x),\qquad Z(n+1)-Z(n)=\tau(2n-1)-\tau(n+1).
+Beim Verschieben entfällt links n + 1. Rechts kommen die Starts 2n − 2 und 2n − 1 hinzu. Der erste ist gerade und größer als zwei. Sein Beitrag ist null. Damit ist die Differenzformel bewiesen.
+#Die Lebensdauer eines Paars im Fenster
+Für einen festen ungeraden Primzwillingsstart x ab 5 lassen sich die beiden Schranken nach der Stufe auflösen. Das Paar ist enthalten genau für
+$\frac{x+3}{2}\le n\le x-1,\qquad \#\{n:x\text{ ist enthalten}\}=\frac{x-3}{2}.
+Damit bleibt (29, 31) auf den dreizehn Stufen 16 bis 28 im Fenster. Die Summe täglicher Bestände gewichtet große Starts also stärker als kleine.
+#Eine Zählung ohne Gewichte
+Für die Stufen n = 6j + 5 ergibt die Bedingung für x = 6k − 1 genau j + 2 bis 2j + 1 als Bereich für k. Setzen wir j gleich aufeinanderfolgenden Zweierpotenzen, überdecken die Indexintervalle alle ganzen k ab drei genau einmal. Für jede nichtnegative ganze Zahl r gilt somit
+$\sum_{i=0}^{r} Z(6\cdot2^i+5)=\sum_{k=3}^{2^{r+1}+1}\tau(6k-1).
+Die Unbeschränktheit der linken Partialsummen wäre äquivalent zur Primzwillingsvermutung. Die Identität liefert die genaue Umrechnung, aber noch kein Wachstum der Partialsummen.
+@7|Zufällige Lage und zweites Moment
+#Satz 7.2   Exakte Korrelation in einer Periode
+Für n ab 3 setzen wir F(x) gleich eins, wenn x und x + 2 zur Breite Wₙ teilerfremd sind, sonst null. Sei t gleichverteilt modulo Wₙ. Für ein Fenster aus L aufeinanderfolgenden Starts zählen wir
+$Y(t)=\sum_{j=1}^L F(t+j),\qquad \mathbb E Y=L V_n.
+Bei zwei Starts im Abstand h müssen die vier Verschiebungen 0, 2, h, h + 2 gleichzeitig überleben. Zusammenfallende Reste werden nur einmal gezählt. Mit der Notation aus Kapitel VI ergibt der chinesische Restsatz
+$K_n(h)=\mathbb E[F(t)F(t+h)]=\prod_{p\le n}\left(1-\frac{\nu_p(\{0,2,h,h+2\})}{p}\right).
+Ist h kein Vielfaches von sechs und n mindestens drei, ist das Produkt null. Schon dies schließt ein Modell unabhängiger benachbarter Starts aus.
+#Beweis der Varianzformel
+Wir multiplizieren die Summe für Y mit sich selbst. Auf der Diagonalen gilt F² = F. Für jedes positive h unter L gibt es L − h Paare in jeder der beiden Richtungen. Nach Abzug des Quadrats des Erwartungswertes folgt
+$\operatorname{Var}Y=L V_n(1-V_n)+2\sum_{h=1}^{L-1}(L-h)(K_n(h)-V_n^2).
+Ist Y null, beträgt seine Abweichung vom Mittelwert genau L mal Vₙ. Die Tschebyschow-Ungleichung beschränkt daher den Anteil leerer Lagen durch die Varianz dividiert durch das Quadrat des Mittelwerts.
+Selbst ein gegen null gehender Anteil schließt eine einzelne vorgeschriebene leere Lage nicht aus. Dazu müsste man entweder unter die Masse einer einzelnen Phase gelangen oder eine Eigenschaft der natürlichen Lage ausnutzen.
+@7|Ein Gegenmodell für die Lage
+#Satz 7.3   Gleiche zyklische Daten, leere Zone
+Für jede ungerade Primzahl wählen wir als verbotenen Rest null. Beim Filter 2 verbieten wir stattdessen die ungeraden Zahlen. Eine Stelle x ist im veränderten Einzelband also frei, wenn sie gerade ist und keinen ungeraden Primteiler bis n besitzt.
+Auf jeder Stufe ist das veränderte Wort eine Rotation des ursprünglichen. Der chinesische Restsatz liefert nämlich eine Verschiebung t mit
+$t\equiv1\pmod2,\qquad t\equiv0\pmod p\quad(2<p\le n).
+Die Einzelmaske an x ist damit die natürliche Einzelmaske an x + t. Dies gilt ebenso für die aus ihr gebildete Paarmaske. Die Verschiebungen lassen sich auf den Stufen kompatibel wählen, weil die bisherigen Kongruenzen erhalten bleiben.
+#Warum das Fenster leer wird
+Sei n mindestens vier und x gerade mit n < x < 2n. Dann ist x/2 kleiner als n. Enthält x einen ungeraden Primteiler, so ist dieser höchstens x/2 und die Stelle getroffen. Alle freien Stellen in der Zone sind folglich Zweierpotenzen. Zwei Zweierpotenzen oberhalb von vier können keinen Abstand zwei haben, denn ihre Differenz ist durch vier teilbar.
+Dieses Beispiel betrifft die verschobene Maske. Es ist kein zweiter korrekter Primzahlautomat. Es widerlegt jeden Schluss auf die Besetzung der Stabilitätszone, der ausschließlich rotationsinvariante Daten des Bandes verwendet.
+#Bezug zu Artikel III
+Im längeren Q-Fenster untersucht der Entwurf gleichverteilte Ausgangsphasen und nachträgliche Änderungen an höchstens Rₙ Primkoordinaten. Für fast sichere relative Stabilität gegenüber allen solchen Änderungen lautet sein Kriterium
+$\log(1+R_n)=o(\log n).
+Eine gezielt gewählte Ausgangsphase wie oben fällt unter keine Garantie für jede einzelne Lage. Auch die beiden Fenster haben verschiedene Längen.
+@7|Warum das Frozen Window ausreicht
+#Satz 7.4   Exaktheit auf einem endlichen Intervall
+Sei m die letzte vollständig gespeicherte Stufe und R = m + Wₘ der letzte dargestellte Wert. Wir behalten die absoluten Positionen bis R. Bei Schritt n größer als m lesen wir n aus, entfernen die Kopfstelle und markieren im Primfall die Vielfachen von n ab 2n bis R. Kopieren entfällt.
+Für jedes n zwischen m und R gilt nach der Aktualisierung für alle noch gespeicherten x
+=n < x ≤ R        ⇒        (L an x   ⇔   ggT(x, Wₙ) = 1).
+Beweis. Bei m gilt die Aussage nach Satz 1.3. Vor dem nächsten Schritt liegt die gerade zu prüfende Zahl am Kopf. Ihr Zeichen stimmt nach Induktionsannahme mit dem Vollband überein, also auch die Ausgabe. Beim Entfernen der Stelle ändern die übrigen Zahlen ihre absoluten Adressen nicht. Im Primfall werden genau die Zahlen mit dem neu hinzutretenden Primteiler getroffen. Das ist die behauptete Bedingung für die nächste Stufe.
+#Die letzte vollständig beobachtbare Zone
+Die vollständige Zone ist enthalten, solange 2n − 1 höchstens R ist. Für das Experiment mit m = 18 erhält man daher
+=R = 18 + 510 510 = 510 528        und        n ≤ 255 264.
+Der Versuch endet bei 250 000. Bis dahin genügt der ursprüngliche Abschnitt für alle Stufen seit der Umschaltung. Wer darüber hinaus messen will, kann die anfängliche Folge schon vor der Umschaltung periodisch verlängern.
+Die Exaktheit folgt aus der fortgesetzten Filterung an festen Zahlpositionen. Die Stabilität einer heute sichtbaren Zone allein würde dazu nicht genügen. Beispielsweise ist 361 bei Schritt 18 frei. Der Filter 19 muss das Quadrat im gespeicherten Ausschnitt noch streichen.
+@7|Ein Primzahlrennen im Fenster
+#Satz 7.5   Zwei Randwerte bestimmen die Differenz
+Für eine ganze Zahl t sei πᵣ(t) die Zahl der Primzahlen bis einschließlich t mit Rest r modulo 6. Wir setzen Δ(t) gleich π₅(t) minus π₁(t). Die vollständigen Blöcke der Zone beginnen bei 6k − 1 und enden bei 6k + 4. Für n ab 4 sind die zulässigen Indizes durch folgende Grenzen beschrieben.
+=k₀ = ⌈(n + 2)/6⌉              k₁ = ⌊(2n − 5)/6⌋
+Bei nichtleerer Indexmenge ist ihr gemeinsames Zahlenintervall [u,v] mit u = 6k₀ − 1 und v = 6k₁ + 4. Weil alle Primzahlen größer als drei in einer der beiden Seitenklassen liegen, gilt exakt
+=b − c = (a + b) − (a + c) = Δ(v) − Δ(u − 1).
+Der erste Term a + b zählt die linken Primzahlen im Intervall, der zweite a + c die rechten. Damit ist die Identität bewiesen. Sie verbindet die Buchstabensprache mit dem Vergleich von Primzahlanzahlen in arithmetischen Progressionen, den sogenannten Prime Number Races.
+#Warum ein Vorsprung verschwinden kann
+Ein positiver Gesamtvorsprung Δ(v) muss im betrachteten Fenster keinen positiven Wert liefern. War er am linken Rand größer, wird die Differenz negativ. Aussagen über einen langfristigen Chebyshev-Bias der kumulierten Zählungen erfordern daher eine eigene Untersuchung.
+In der Rechnung über sämtliche Stufen von 1 000 bis 250 000 war die kleinste Differenz −28, erstmals bei 99 237. Die größte war 76, erstmals bei 199 635. Diese Extrema beziehen sich auf das endliche Experiment. Sie sind keine Schranken für spätere Fenster.
+@8|Parität nach der Vorsiebung
+#Satz 8.1   Exakte Zerlegung
+Sei X eine ganze Zahl ab 13. Wir betrachten Starts x mit X < x ≤ 2X, setzen Y = 2X + 2 und sieben bis zur reellen Grenze y. Über den Primzahlen bis y bilden wir das Produkt P(y).
+$y=Y^{1/3},\qquad S=\{X<x\le2X:\gcd(x(x+2),P(y))=1\}.
+Drei Primfaktoren oberhalb von y hätten mit Wiederholung ein Produkt größer als Y. Jede Seite eines überlebenden Paars hat deshalb genau einen oder zwei Primfaktoren. Die Liouville-Funktion nimmt in diesen Fällen die Werte −1 und +1 an. Auf dieser Menge gilt für jede Seite m
+$\mathbf{1}_{\mathbb P}(m)=\frac{1-\lambda(m)}2.
+Jeder echte Primzwilling im Fenster überlebt, weil X größer als y ist. Multiplizieren der beiden Indikatoren und Summieren liefert die exakte Identität
+$4T(X)=|S|-\sum_{x\in S}\lambda(x)-\sum_{x\in S}\lambda(x+2)+\sum_{x\in S}\lambda(x)\lambda(x+2).
+#Die Stelle, an der die Kopplung eintritt
+Der letzte Summand kennt die gemeinsame Anordnung der beiden Vorzeichen. Werden nur die beiden Einzelsummen gespeichert, kann er sich bei einer Vertauschung ändern. Das ist dieselbe Information, die in der Verlustrechnung als doppelte Zusammensetzung auftritt.
+Die klassische Paritätsschwierigkeit betrifft die Aussagekraft bestimmter Siebdaten. Mit vollständigen Registern lässt sich die Parität einer konkreten Zahl ausrechnen. Für einen Unendlichkeitsbeweis braucht man darüber hinaus eine hinreichend starke Abschätzung für viele gekoppelte Werte zugleich. Die Identität formuliert diese Aufgabe exakt.
+@8|Die Kosten verlorener Zuordnung
+#Satz 8.2   Scharfe Schranken aus Randzahlen
+Wir zerlegen die Startliste in disjunkte Blöcke. Ein Block enthalte n Kandidaten, l zusammengesetzte linke und r zusammengesetzte rechte Seiten. Werden die beiden Listen im Block beliebig neu gepaart, dann ist eine ganze Zahl c als doppelte Trefferzahl genau dann möglich, wenn
+$\max(0,l+r-n)\le c\le\min(l,r).
+Zum Beweis ordnen wir die vier Typen in einer Tabelle an. Die Randzahlen legen nach Wahl von c sämtliche übrigen Einträge fest.
+|Links / rechts|zusammengesetzt|prim|Summe
+|zusammengesetzt|c|l − c|l
+|prim|r − c|n − l − r + c|n − l
+|Summe|r|n − r|n
+Alle Einträge müssen nichtnegativ sein. Das ergibt genau die angegebenen Schranken. Umgekehrt lässt sich jede solche Tabelle durch Zuweisen der gewünschten Anzahl rechter Seiten zu den beiden linken Gruppen realisieren. Die kleinste Doppelzahl und die kleinste Zwillingszahl werden gleichzeitig angenommen.
+#Wie viel verlieren wir bei der echten Zuordnung?
+Für Block i bezeichnen Tᵢ und Cᵢ die tatsächlichen Anzahlen. Die Differenz Tᵢ − Cᵢ ist durch die Randdaten gegeben. Summieren wir die positiven Teile dieser Differenz bzw. ihrer Gegenzahl, erhalten wir die garantierten Zahlen L für beide Typen. Blockweise Subtraktion ergibt
+$T-L_T=C-L_C=\sum_i\min(T_i,C_i).
+Die Summanden verschwinden genau dann, wenn in keinem Block beide Typen zugleich vorkommen. Eine feinere Unterteilung kann den Verlust daher nur verkleinern. Die Schärfe gilt für beliebige Neuzuordnungen innerhalb der Blöcke. Arithmetische Nebenbedingungen können zusätzliche Schlüsse erlauben.
+@8|Ein Bereich ohne doppelte Verluste
+#Satz 8.3   Späte Siebgrenze aus Artikel IV
+Wir verwenden Y und y aus Satz 8.1 und erhöhen die Siebgrenze auf z. Die zugehörigen Größen erhalten den Index z. Mit der folgenden Wahl bleibt kein Paar mit zwei zusammengesetzten Seiten übrig.
+$R=\sqrt{Y},\qquad z=\max\{y,R+1-\sqrt{2R-1}\},\qquad C_z=0.
+#Beweis über die beiden Faktorsummen
+Angenommen, beide Seiten wären zusammengesetzt. Jede wäre nach Satz 8.1 das Produkt zweier ungerader Primzahlen größer als z. Insbesondere wäre z kleiner als die Wurzel aus x. Aus dem arithmetisch-geometrischen Mittel und der Positivität von (a − z)(b − z) folgt für beide Faktorsummen
+$2\sqrt{x}\le a+b<z+\frac{x+2}{z}.
+Die Länge dieses halboffenen Intervalls ist höchstens zwei. Tatsächlich ergibt das Einsetzen der unteren Schranke für z
+$\frac{(\sqrt{x}-z)^2+2}{z}\le\frac{(R-z)^2+2}{z}\le2.
+Die letzte Ungleichung ist äquivalent zu einem quadratischen Ausdruck in z mit Nullstellen R + 1 plus oder minus der Wurzel aus 2R − 1. Unsere Wahl liegt zwischen ihnen. Beide Summen sind gerade und müssen daher übereinstimmen.
+Nennen wir die gemeinsame Summe 2b₀. Die Produkte haben dann die Form b₀² − i² und b₀² − j². Ihr Abstand zwei ist unmöglich, weil Quadrate modulo vier nur die Reste null und eins annehmen. Das ist der Widerspruch.
+#Einordnung
+Nun gilt T = N_z − H_z. Die Vereinfachung hat ihren Preis. Bei einer Grenze nahe der Quadratwurzel bleibt die Zahl der Überlebenden selbst schwierig abzuschätzen. Das Verschwinden der doppelten Verluste erzwingt noch keine positive Differenz.
+@9|Vom Restbaum zur kompakten Menge
+#Definition 9.1   Gemischte Stellenwerte
+Seien p₁, p₂, … die Primzahlen in aufsteigender Reihenfolge. Wir setzen P₀ = 1 und Pₖ gleich dem Produkt der ersten k Primzahlen. Jeder Rest r zwischen null und Pₖ − 1 hat durch sukzessive Division eine eindeutige Darstellung. Für die geometrische Adresse verwenden wir dieselben Ziffern in umgekehrter Stellenwertordnung.
+$r=\sum_{i=1}^k a_i P_{i-1},\quad 0\le a_i<p_i,\qquad \xi_k(r)=\sum_{i=1}^k\frac{a_i}{P_i}.
+Ein Kind mit neuer Ziffer a hat den Rest r + aPₖ. Seine geometrische Adresse wächst um a geteilt durch Pₖ₊₁. Die Intervalle der Kinder liegen damit vollständig im Elternintervall der Länge 1/Pₖ.
+#Satz 9.2   Anzahl und Länge
+Fixieren wir eine nichtleere zulässige Menge H von m Verschiebungen. Wir behalten den Rest r, wenn alle r + h mit h aus H zu Pₖ teilerfremd sind. Zu jedem behaltenen Rest nehmen wir das geschlossene Intervall mit linkem Ende ξₖ(r) und Länge 1/Pₖ. Die Vereinigung heiße Kₖ. Es gilt
+$N_k=\prod_{i=1}^k(p_i-\nu_{p_i}(H)),\qquad |K_k|=\rho_k=\frac{N_k}{P_k},\qquad K_H=\bigcap_{k\ge1}K_k.
+Tatsächlich verbietet jede neue Primzahl genau so viele Ziffern, wie H verschiedene Reste hat. Das folgt wie in Kapitel II aus der Invertierbarkeit der alten Breite. Die Gitterintervalle haben disjunkte Innenräume. Gemeinsame Endpunkte ändern die Länge nicht.
+Jeder Faktor der Anzahl ist positiv. Die Kₖ sind daher nichtleer, kompakt und geschachtelt. Ihr Durchschnitt ist eine nichtleere kompakte Menge. Die Bedingung der Schachtelung ist der entscheidende Zusatz gegenüber einem bloß verkleinerten Bandbild.
+@9|Die richtige Messfunktion
+#Satz 9.3   Exaktes Hausdorff-Maß aus Artikel I
+Wir verwenden natürliche Logarithmen und den Durchmesser einer Überdeckungsmenge als Argument der Messfunktion. Für hinreichend kleines positives t definieren wir
+$h_m(t)=t(\log\log(1/t))^m,\qquad C_H=e^{-m\gamma}\prod_p\frac{1-\nu_p(H)/p}{(1-1/p)^m}.
+Dann ist das Hausdorff-Maß von K mit dieser Messfunktion genau C mit Index H. Wir beweisen zuerst die obere Schranke. Für alle hinreichend großen Primzahlen sind die m Reste verschieden. Die lokalen Quotienten weichen dann um höchstens eine Konstante mal 1/p² von eins ab. Zulässigkeit macht auch die endlich vielen übrigen Faktoren positiv. Das Produkt konvergiert gegen eine positive endliche Zahl.
+#Schritt 1   Die natürliche Überdeckung
+Der Mertenssche Produktsatz und der Primzahlsatz ergeben
+$\rho_k\sim\frac{C_H}{(\log p_k)^m},\qquad \log P_k\sim p_k,\qquad N_k h_m(1/P_k)\longrightarrow C_H.
+Für eine feste Grenze δ nimmt man das Infimum der Summen der Messwerte über alle abzählbaren Überdeckungen mit Durchmessern höchstens δ. Der Grenzwert dieser Infima für δ gegen null ist das Hausdorff-Maß. Die Nₖ Intervalle der Stufe k sind eine erlaubte Überdeckung für jede hinreichend große Stufe. Daraus folgt
+$\mathcal H^{h_m}(K_H)\le C_H,\qquad |K_H|=0.
+Die zweite Aussage folgt aus der abnehmenden Länge der Kₖ. Für die umgekehrte Maßschranke müssen wir ausschließen, dass eine geschickte Überdeckung mit unterschiedlich langen Intervallen billiger ist. Dafür brauchen wir eine Abschätzung, die zwischen zwei aufeinanderfolgenden Gitterweiten gilt.
+@9|Die Schranke zwischen den Stufen
+#Schritt 2   Gleichverteilte Masse auf den Pfaden
+Teilen wir die Masse jedes Elternintervalls zu gleichen Teilen auf die erhaltenen Kinder auf. Das Produktmaß der unabhängigen Kindwahlen induziert ein Wahrscheinlichkeitsmaß μ auf K. Jeder Punkt liegt auf Stufe j in höchstens zwei Intervallen. Da Nⱼ gegen unendlich geht, sind einzelne Punkte masselos. Ein erhaltenes Intervall trägt genau 1/Nⱼ.
+Ein Intervall J der Länge t trifft höchstens tPⱼ + 2 Gitterintervalle. Wir wählen k so, dass 1/Pₖ ≤ t < 1/Pₖ₋₁, und zählen eine Stufe feiner.
+$\mu(J)\le\frac{t}{\rho_{k+1}}\left(1+\frac{2}{tP_{k+1}}\right),\qquad \frac{2}{tP_{k+1}}\le\frac{2}{p_{k+1}}.
+Wegen des Primzahlsatzes geht der Quotient aufeinanderfolgender Primzahlen gegen eins. Die beiden Grenzen für t liefern daher gleichmäßig log log(1/t) asymptotisch gleich log pₖ₊₁. Mit Schritt 1 folgt
+$\mu(J)\le\frac{1+o(1)}{C_H}h_m(t)\quad(t\downarrow0).
+Jede beschränkte Überdeckungsmenge liegt in einem abgeschlossenen Intervall gleichen Durchmessers. Summieren über eine beliebige hinreichend feine Überdeckung ergibt links mindestens eins. Der gleichmäßige Fehler verschwindet mit der maximalen Weite. Zusammen mit der oberen Schranke folgt
+$\mathcal H^{h_m}(K_H)=C_H,\qquad \dim_{\rm H}K_H=\dim_{\rm B}K_H=1.
+Denn für jedes s zwischen null und eins geht der Quotient aus h und t hoch s gegen null. Das s-dimensionale Hausdorff-Maß ist deshalb unendlich. Die obere und untere Boxdimension liegen zwischen Hausdorff-Dimension und eins. Für H = {0, 2} ist C mit Index H genau die Konstante 2C₂ exp(−2γ) aus Kapitel II. Die Geometrie misst hier dieselben lokalen Ausschlüsse wie das Sieb.
+@9|Die Zetafunktion der Lücken
+#Definition 9.4   Die Längenreihe
+Wir entfernen K aus dem Intervall zwischen seinem kleinsten und seinem größten Punkt. Der offene Rest zerfällt in disjunkte Intervalle. Deren positive Längen seien ℓⱼ. Da jedes offene Intervall eine rationale Zahl enthält, ist die Familie höchstens abzählbar. Aus der Nullmengeigenschaft folgt
+$\sum_j\ell_j=\max K-\min K,\qquad \zeta_{\mathcal L}(s)=\sum_j\ell_j^s,\qquad \ell_j^s=\exp(s\log\ell_j).
+Für einen Realteil von s mindestens eins ist der Betrag jedes Terms höchstens ℓⱼ. Die Reihe konvergiert dort absolut und gleichmäßig. Im offenen Halbraum rechts der Geraden ist ihre Summe holomorph. Auf der Geraden ist sie stetig.
+#Was sich am Rand ablesen lässt
+Setzen wir für jede Länge uⱼ gleich dem negativen Logarithmus der Länge. Dann ist der Randwert eine Fouriertransformierte eines endlichen positiven Maßes. Das Symbol δ bezeichnet hier eine Punktmasse.
+$\zeta_{\mathcal L}(1+it)=\sum_j\ell_j e^{-it u_j}=\int e^{-itu}\,d\sigma(u),\qquad \sigma=\sum_j\ell_j\delta_{u_j}.
+Gleich lange Lücken tragen am selben Ort bei. Das Maß merkt sich somit die Längen mit ihren Vielfachheiten. Vertauscht man die Lücken, bleibt die Reihe unverändert. Aussagen über die Reihenfolge brauchen deshalb Eigenschaften der besonderen Siebkonstruktion.
+#Wo der Beweis aus Artikel VI beginnt
+Absolute Konvergenz auf der Geraden liefert keine Fortsetzung durch sie hindurch. Artikel VI leitet für die dort untersuchten Anordnungen eine natürliche Grenze bei Realteil eins her. Der Beweis verwendet Gruppen logarithmischer Lückenlängen und wird hier nicht vorausgesetzt. Die obige Rechnung erklärt, weshalb ein stetiger Randwert mit einer solchen Grenze vereinbar ist.
+
+@9|Der Grenzwert der Fensterkurve
+#Satz 9.5   Logarithmischer Zählquotient
+Für vollständige Wörter in der Stabilitätszone sei B ihre Anzahl und U die Zahl der Wörter mit mindestens einem L. Mit natürlichen Logarithmen gilt für hinreichend große n
+=D(n) = log U / log B = 1 − (log log n + O(1)) / log n.
+Dabei bezeichnet O(1) eine beschränkte Größe. Insbesondere geht D gegen eins, obwohl U/B gegen null geht. Beide Aussagen benötigen keine Annahme über Primzwillinge.
+#Beweis
+Die vollständigen Blöcke lassen an jedem Rand höchstens fünf Stellen unberücksichtigt. Damit ist B = n/6 + O(1). Die Primzahlanzahl P in diesen Blöcken ist bis auf einen beschränkten Fehler die Differenz der Primzahlzählfunktionen bei 2n − 1 und n. Der Primzahlsatz liefert P asymptotisch gleich n / log n.
+=P = 2a + b + c = U + a              P / 2 ≤ U ≤ P
+Nach Logarithmieren folgt log U = log n − log log n + O(1), während log B = log n + O(1) gilt. Division ergibt die Behauptung. Der Einfluss der Doppelbelegung auf log U bleibt im Betrag durch log 2 beschränkt.
+#Kontrolle der historischen Kurve
+|Stufe|Besetzt U|Vollständig B|D(n)
+|1 000|108|166|0,915912
+|10 000|895|1 666|0,916239
+|50 000|3 940|8 332|0,917043
+|100 000|7 455|16 666|0,917244
+|250 000|17 517|41 666|0,918541
+Der gemeinsame Grenzwert eins in Satz 9.3 und Satz 9.5 hat zwei Begründungen. Hier genügt die Primzahlanzahl in einem Intervall. Dort wird ein Maß auf unendlichen Pfaden konstruiert.
+@10|Endliche Arbeit und unendlicher Betrieb
+Jeder Zustand besteht aus einem Zähler, einem Ausgabesymbol und einem endlichen Wort. Bei jedem Schritt kann man aus diesen Daten den nächsten Zustand berechnen. Es gibt keine feste obere Schranke für die benötigte Wortlänge. Schon deshalb wäre die Bezeichnung „endlicher Automat“ im üblichen Sinn irreführend.
+#Zwei Bedeutungen von unendlich
+Die Anweisung „berechne das Urteil für N“ beschreibt ein Verfahren, das für jedes vorgegebene N endet. Die Anweisung „gib das Urteil aus und fahre fort“ definiert eine Folge. Jede endliche Anfangsfolge entsteht nach endlich vielen Operationen. In der Informatik nennt man diese Eigenschaft Produktivität.
+Das Bild einer Folge wechselnder Ersetzungen erklärt die Bezeichnung S-adisch. Der jeweils gelesene Kopf entscheidet im Inneren des Systems, ob eine Vergrößerung stattfindet. Für die genaue Reihenfolge der Kinder muss man auch die Lage des Filters kennen. Die Matrix aus Kapitel II zählt sie nur.
+#Kann das Ausgabeband schließlich periodisch werden?
+Angenommen, ab einer Adresse gelte eine feste Periode d größer als null. Wähle eine Primzahl p hinter dieser Adresse. Dann müsste auch nach p weiteren Perioden wieder P stehen. Dort steht aber p + pd = p(1 + d), eine zusammengesetzte Zahl.
+>Jeder einzelne Bandzustand ist periodisch. Die Folge der abgegebenen Primzahlurteile ist nicht einmal von einer gewissen Stelle an periodisch.
+@10|Die Ordnung der ersten Treffer
+Bezeichne den kleinsten Primteiler einer Zahl m größer als eins mit f(m). Für eine Primzahl ist f(m) die Zahl selbst. Für k ≥ 1 setzen wir
+=R(k) = 1, falls f(6k + 1) < f(6k − 1), sonst 0.
+Ist die rechte Seite prim, kann sie die Ungleichung nicht erfüllen. Ist die linke Seite prim und die rechte zusammengesetzt, gewinnt der kleine Teiler rechts. Sind beide zusammengesetzt, entscheidet der kleinere Primteiler. Einen Gleichstand verhindert der Abstand zwei zwischen den ungeraden Seiten.
+#Ein endliches Modell für ein unendliches Signal
+Brich die Entscheidung nach den Primzahlen bis z ab. Nur bei den noch offenen Paaren ist unklar, ob rechts später ein erster Treffer kommt. Der Anteil solcher Indizes in einer vollen Periode ist
+=ρ(z) = ∏ (1 − 2/p)     über alle Primzahlen 5 ≤ p ≤ z.
+Die beiden verbotenen Restklassen von k sind die Lösungen von 6k ≡ 1 und 6k ≡ −1 modulo p. Die Restklassen lassen sich unabhängig kombinieren. Weil die Summe der Kehrwerte der Primzahlen divergiert, geht das Produkt gegen null.
+Spiegelung k ↦ −k vertauscht in jeder Periode links und rechts. Daher hat die bis z entschiedene rechte Seite den Anteil (1 − ρ(z))/2. Die obere und untere mittlere Häufigkeit der Einsen liegen höchstens ρ(z) auseinander. Im Grenzwert ergibt sich 1/2.
+>Auch eine unendliche Menge kann Dichte null haben. Der Mittelwert entscheidet die Zwillingsfrage nicht.
+@10|Was bei einer Verschiebung bleibt
+Wie in der Ozeanographie können wir nach den Frequenzen fragen, aus denen sich ein Signal zusammensetzt. Hier zählen die Indizes k der Paarmitten als Zeitschritte. Mit jedem Schritt gehen wir auf der Zahlengeraden um sechs Einheiten weiter.
+#Ein einzelner Filter
+Modulo 5 ist 6 gleich 1. Die rechte Seite fällt deshalb bei k ≡ 4, die linke bei k ≡ 1. Solange wir nur die 5 verwenden, wiederholt sich der Eintrag für den Rechtstreffer alle fünf Indizes. Falten wir eine lange Messreihe nach jeweils fünf Stellen, liegen alle Einsen in derselben Spalte.
+|k modulo 5|0|1|2|3|4
+|Zuerst rechts bei 5|0|0|0|0|1
+|Noch offen|1|0|1|1|0
+Die 7 darf nur in den drei offenen Spalten neue Ersttreffer eintragen. Das gemeinsame Muster hat eine Periode von 35. Nach der 7 sind in dieser Periode sieben Rechtstreffer der 5 und drei neue Rechtstreffer der 7 verzeichnet. Ebenso viele Linkstreffer stehen ihnen gegenüber. Fünfzehn Paare sind unentschieden.
+#Vom Falten zum Mitteln
+Für die Frequenz α multipliziere den Eintrag an der Stelle k mit einer komplexen Zahl vom Betrag eins, deren Winkel sich pro Schritt um −2πα ändert. Bilde dann den Mittelwert. Das Quadrat seines Betrags heißt Intensität. Eine Verschiebung ändert den Winkel des Mittelwerts, lässt aber den Betrag unverändert.
+>Teste α = 1/2. Dann genügen abwechselnd die Gewichte +1 und −1. Die Aufgabe am Kapitelende verwendet genau diesen Fall.
+@10|Wie viel trägt eine Generation bei?
+Schreibe ρ für den Anteil der noch offenen Indizes unmittelbar vor einer neuen Primzahl p. Im verfeinerten Muster zerfällt jede alte Stelle in p Kopien. Bei einer offenen Stelle wird genau eine Kopie zum Rechtstreffer. Bei einer bereits entschiedenen Stelle bleibt die ganze Reihe gleich.
+#Ein Mittelwert über die Kinder
+Für eine offene Stelle stehen jetzt eine Eins und p − 1 Nullen in der Reihe der Rechtstreffer. Nur über die neue Koordinate gemittelt ist das 1/p. Betrachten wir dagegen die endgültige Entscheidung, haben die p − 2 noch offenen Kopien im Mittel den Wert 1/2. Eine Kopie hat den Wert eins, die andere null.
+Die alte Vorhersage 1/2 verändert sich also zweimal um den Betrag 1/2. Die mittlere quadratische Änderung ergibt über alle Stellen
+=Iₚ = ρ · (2/p) · (1/2)² = ρ/(2p).
+Der Anteil der noch offenen Stellen sinkt um 2ρ/p. Damit ist der neue Beitrag genau ein Viertel dieser Abnahme. Beim Summieren über alle Stufen heben sich die inneren Werte auf. Da der offene Anteil von eins gegen null geht, beträgt die Summe 1/4.
+#Wo bleibt die andere Hälfte?
+Der konstante Mittelwert 1/2 trägt selbst die Intensität 1/4 bei. Zusammen ergibt das 1/2, passend zum mittleren Quadrat eines Signals aus Nullen und Einsen mit Mittelwert 1/2. Artikel VII ordnet die Beiträge den einzelnen Frequenzen zu.
+>Diese Rechnung betrifft das Signal der Ersttreffer. Sie entscheidet nicht, an welchen einzelnen Adressen ein Primzwilling steht.
+@11|253 Muster und ihre Kinder
+Jedes der drei Paare eröffnet vier Möglichkeiten. Bei dreien bleibt kein vollständiges Paar, bei einer genau eines. Die zwei Einzelstellen können wir unabhängig setzen. Schreiben wir u für ein intaktes Paar, ergibt das vor der Prüfung mit 7
+=4(3 + u)³ = 108 + 108u + 36u² + 4u³.
+Nur 17 und 31 haben denselben Rest modulo 7. Wer alle sieben Reste belegt, muss die sechs Einzelreste und wenigstens einen der doppelt vertretenen Plätze wählen. So scheiden das volle Wort und zwei Wörter mit je zwei Paaren aus. Es bleiben 108, 108, 34 und 3 Muster mit null bis drei Paaren.
+#Muster und Häufigkeiten
+Nⱼ zählt jetzt alle Blöcke mit j Paaren in einer vollen Periode. Ab p = 11 sind die sechs Paarenden modulo p verschieden. Ihre positiven Differenzen sind gerade und höchstens 20. Das kleinste positive gerade Vielfache von p ist mindestens 22.
+=N′ⱼ = (p − 2j)Nⱼ + 2(j + 1)Nⱼ₊₁,     N₄ = 0.
+Jedes offene Ende wird in genau einer der p Kopien getroffen. Die erste Summe zählt die Kinder, die ihre Klasse behalten. Die zweite zählt die Zugänge aus der nächsthöheren Klasse.
+|Breite|Kein Paar|Eines|Zwei|Drei
+|210|0|1|4|2
+|2 310|2|25|40|10
+|30 030|76|435|420|70
+>Rechne die letzte Spalte nach. Wie können zehn Blöcke mit drei Paaren vorkommen, obwohl es dafür nur drei zulässige Muster gibt?
+@12|Wie viel Platz zwei Verluste brauchen
+Nenne das größere Ende r. Beide Seiten seien zusammengesetzt und q der erste treffende Primfilter. Die getroffene Seite hat die Form q mal einem Faktor von mindestens q. Die Gegenseite ist nicht durch q teilbar. Ihre Faktoren sind größer als q.
+Schreibe die Gegenseite als (q + u)(q + v). Beide Faktoren sind ungerade, also sind u und v positiv und gerade. Modulo q bleibt das Produkt uv übrig. Es ist kongruent zu 2 oder −2. Daher gilt uv = kq ± 2 mit geradem k. Der Fall k = 0 ist wegen uv ≥ 4 ausgeschlossen.
+=r ≥ (q + u)(q + v) ≥ (q + √(2q − 2))²
+Die mittlere Abschätzung folgt aus u + v ≥ 2√(uv). Für q = 7 liegt die Grenze bei rund 109,50. Die erste tatsächliche Doppelbelegung in unserem Beispiel endet bei 121.
+#Die Buchhaltung
+Zähle im Abschnitt von 37 bis 119 nur vollständige offene Paare. Wir finden fünf PP, zwei PE und ein EP. Acht Paare minus drei E-Seiten ergeben fünf Primzwillinge. Mit 121 kommt genau ein EE dazu.
+=PP = A − H + EE = 9 − 5 + 1 = 5
+A zählt alle offenen Paare, H alle E-Seiten darin. Jede Zeile vom Typ EE wurde zweimal abgezogen. Einmal müssen wir sie wieder hinzuzählen.
+@13|Der Partnerquotient
+P und E seien die Anzahlen der offenen Primzahlen und Semiprimzahlen im betrachteten Bereich. Pₐ und Eₐ zählen diejenigen unter ihnen, deren vorgesehener Partner ebenfalls offen und im Bereich ist. Für positive Nenner setzen wir
+=K = (Pₐ/P)/(Eₐ/E),      ρ = E/P.
+Schreibe A für die Anzahl der offenen Paare. Jedes PP liefert zwei P-Seiten, jedes EE zwei E-Seiten. Gemischte Paare liefern je eine Seite beider Arten.
+=Pₐ = 2 PP + PE + EP,      Eₐ = 2 EE + PE + EP
+Beim Subtrahieren heben sich die gemischten Paare auf. Addieren wir beide Zeilen, erhalten wir 2A. Das ergibt
+=(PP − EE)/A = (Pₐ − Eₐ)/(Pₐ + Eₐ) = (K − ρ)/(K + ρ).
+#Eine hinreichende Bedingung
+Wenn K größer als ρ ist, gibt es mehr PP als EE und damit mindestens einen Primzwilling. Das Umgekehrte gilt im Allgemeinen nicht. Auch bei gleich vielen PP und EE können beide Anzahlen positiv sein.
+Im Beispiel ergibt sich K = 1 und ρ = 1/3. Von 36 eingekreisten Seiten kommen wir auf 18 Paare. Die Differenz PP − EE beträgt neun. Diese Rechnung verrät uns noch nicht, wie viele der übrigen Paare gemischt sind.
+>Im Experiment bei n = 20 000 lag K bei etwa 0,99999231. Eine noch so kleine Abweichung in einem endlichen Versuch entscheidet keinen Grenzwert.
+@14|Ein Schritt fehlt
+Sei r das rechte Ende. Der Kubus erreicht es erstmals bei b, das Quadrat bei z. Schreibe q für den ersten Verlust und setze q unendlich, wenn beide Seiten prim sind.
+=b = ⌈∛r⌉,      z = ⌈√r⌉,      b ≤ n < min(q,z)
+Das letzte Intervall beschreibt die Stufen der Beobachtung zwischen den beiden Grenzen, solange das Paar offen ist. Zugänge erhöhen den Bestand. Verluste und unversehrte Übergänge ins Quadrat senken ihn.
+#Warum kann der erste Verlust nicht bei z − 1 liegen?
+Für einen solchen Verlust müsste q² < r ≤ (q + 1)² gelten. Die getroffene Seite ist ein Vielfaches von q. Ihr zweiter Faktor ist mindestens q und ungerade. Ist er mindestens q + 2, erreicht das Produkt bereits q² + 2q. Nur der Fall q(q + 2) passt noch in das Intervall.
+Bei q² als linkem Ende wäre rechts q² + 2. Bei q(q + 2) als rechtem Ende wäre der linke Nachbar zwei kleiner. Prüfe nun die Reste modulo 3. Für q ≥ 5 ist q² ≡ 1. Somit ist q² + 2 durch 3 teilbar. Für das Produkt q(q + 2) erhält man je nach q den Rest 0 oder 2. Entweder das Produkt selbst oder sein linker Nachbar ist durch 3 teilbar.
+Als linkes Ende läge q(q + 2) um genau eine Stelle zu weit rechts, denn das rechte Ende wäre (q + 1)² + 1. Alle Fälle widersprechen einem bis dahin offenen Paar.
+>Genau bei z ist ein Verlust möglich. Das war die Geschichte der 169.
+@15|Die erste fehlende Karte
+W sei das Produkt der Primzahlen bis p, K = W + p die Eingabegrenze. Die Köpfe sind die zu W teilerfremden Zahlen zwischen p + 1 und K. Sei q die nächste Primzahl nach p und R die erste Primzahl oberhalb von K.
+Das Produkt qR ist frei und zusammengesetzt. Kein Kopf enthält R als Faktor. Jede kleinere freie zusammengesetzte Zahl hat dagegen alle Primfaktoren höchstens K. Sonst wäre ihr zweiter Faktor mindestens q und die Zahl mindestens qR.
+#Können wir die Faktoren auf zwei Köpfe verteilen?
+Für eine Zahl bis K reicht jede echte Zerlegung. Oberhalb von K und bis K hoch 3/2 lässt ein Primfaktor von mindestens √K einen Restfaktor von höchstens K übrig. Sind alle Primfaktoren kleiner als √K, multipliziere sie nacheinander, bis das Teilprodukt erstmals √K erreicht. Es liegt noch unter K. Der Rest ist höchstens K. Beide Faktoren sind größer als eins.
+=qR ≤ K^(3/2)   ⇒   erste fehlende freie zusammengesetzte Zahl = qR
+Bei p = 5 reicht diese hinreichende Bedingung nicht aus. Hier ist K = 35. Für drei Primfaktoren bräuchten wir mindestens 7³ = 343. Unter 259 kommen daher nur zwei Faktoren infrage. Beide sind höchstens 31 und in der Liste enthalten.
+>Prüfe 257 und 259 noch einmal. Jetzt kannst du erklären, weshalb die fehlenden Karten verschiedene Bedeutungen haben.
+@16|Wie schnell der Abstieg endet
+Sei x der Start eines offenen Paars nach den Filtern bis 3. Wähle einen echten Primteiler r einer zusammengesetzten Seite m. Er ist mindestens 5. Auch der Restfaktor ist mindestens 5, denn 2 und 3 scheiden aus.
+|Rest von r modulo 6|Neuer Start y|Paar
+|5|r|r und r + 2
+|1|r − 2|r − 2 und r
+=5y ≤ 5r ≤ m ≤ x + 2
+Damit sinkt der Start streng. Die positiven ganzen Zahlen lassen keine unendliche streng fallende Kette zu. Solange eine Seite zusammengesetzt ist, gibt es einen nächsten Schritt. Am Ende sind beide Seiten prim.
+#Wie oft kann dasselbe Blatt erscheinen?
+In 353 aufeinanderfolgenden Zeilen mit Mitten 6k gibt es genau eine Zeile mit durch 353 teilbarem linken Ende und eine mit durch 353 teilbarem rechten Ende. Denn 6 ist modulo 353 invertierbar. Die Zeilen sind verschieden, weil 353 den Abstand zwei nicht teilt.
+Abgesehen vom Sonderfall, dass die Seite selbst 353 ist, können wir jedes Mal zur 353 absteigen. Von dort führt derselbe Weg über 355 zu 71 und 73.
+>Beliebig große Wurzeln können uns also immer wieder dasselbe Blatt liefern. Der Abstieg beweist die Existenz eines Blattes, aber kein Wachstum der Anzahl verschiedener Blätter.
+@17|Wie viele Plätze hat der letzte Filter?
+Seien p und q aufeinanderfolgende Primzahlen mit p ≥ 5. Wir zählen ganze Paare streng zwischen p² und q². Vor dem Filter p seien A Paare offen. D davon trifft p. Die übrigen T sind echte Primzwillinge, weil jeder noch mögliche zusammengesetzte Wert mindestens q² wäre.
+=T = A − D
+Jeder Verlust benötigt ein Produkt pr. Für den zweiten Faktor gilt q ≤ r < q²/p. Er darf weder durch 2 noch durch 3 teilbar sein. Verschiedene verlorene Paare benötigen verschiedene Produkte, weil jede Seite nur zu einem ausgerichteten Paar gehört.
+|p|q|Mögliche r|Anzahl B
+|5|7|7|1
+|7|11|11, 13, 17|3
+|11|13|13|1
+=T ≥ max(0, A − B)
+Für p = 7 ergeben sechs offene Paare und drei Plätze mindestens drei Primzwillinge. Wir fanden vier. Der Platz bei 7 × 17 = 119 kostet kein Paar, weil der Partner 121 auf dem Zaun liegt.
+>Ein Platz im Gitter ist eine Gelegenheit für einen Treffer. Ob die Gelegenheit tatsächlich einen Verlust bedeutet, hängt auch vom Partner ab.
+@18|Weniger Gewicht, stärkere Aussage
+Fasse die linken Enden der offenen Paare nach ihren Resten modulo r zusammen. Liegt eine Markierung beim Rest b, trifft sie die Starts mit Rest b links und die mit Rest b − 2 rechts. Die größte gemeinsame Belegung zweier solcher Klassen begrenzt den Schaden in jeder verschobenen Kopie.
+#Ein Beispiel zwischen 461² und 463²
+Nach dem Filter 419 bleiben elf Paare offen. Acht Primfilter stehen noch aus. Gib jedem Paar zunächst das Gewicht eins. Im zweiten Versuch gib nur dem Start 213 131 das Gewicht null.
+|Filter|Alle Gewichte eins|Ein Gewicht null
+|421, 431, 433|1, 1, 1|1, 1, 1
+|439, 443, 449|2, 1, 2|1, 1, 1
+|457, 461|1, 2|1, 2
+|Summe der Maxima|11|9
+|Gesamtgewicht|11|10
+Die 439 und die 449 brauchen für ihre jeweilige Doppelbelegung beide den Start 213 131. Streichen wir sein Gewicht, sinken zwei Maxima auf einmal. Nun können die acht Filter zusammen höchstens neun von zehn Gewichtseinheiten abdecken.
+>Mindestens eine Pore bleibt in jeder Kopie offen. Im ursprünglichen Quadratfenster genügt das zum Primzahlbeweis. In einer weit entfernten Kopie können größere Primteiler noch folgen.
+@19|Der Beginn einer Zählung
+Betrachte eine feste Menge von Starts x > m³ und zwei Beobachtungszeitpunkte j und m mit 3 ≤ j < m. Nenne die Anzahl der fernen und nahen Verluste im ersten Feldbuch F und G. Zwischen den Beobachtungszeitpunkten verschwinden d Paare.
+Für jeden dieser ersten Treffer bei r gilt r ≤ m. Damit liegt das rechte Ende x + 2 jenseits von (r − 1)³. Alle d Verluste sind fern. Kein einziger naher Verlust und kein Primzwilling geht beim Wechsel des Feldbuchs verloren.
+=F/(F + G) − (F − d)/(F + G − d) = dG/[(F + G)(F + G − d)]
+Bei positiven Nennern wird der Anteil der fernen Verluste also genau dann kleiner, wenn sowohl d als auch G positiv sind.
+#Nachrechnen
+In den beiden Feldbüchern ist d = 1 463 385 − 170 366 = 1 293 019. Um die Tabelle selbst zu erzeugen, bestimme für jede zusammengesetzte Zahl von 64⁴ + 1 bis 2 × 64⁴ + 2 ihren kleinsten Primteiler. Die letzten zwei Stellen benötigen wir für den rechten Rand.
+Gehe alle Starts mit Rest 5 modulo 6 im vereinbarten Bereich durch. Verwende den früheren der beiden Treffer. Hat keine Seite einen echten Primteiler, trage das Paar bei den Primzwillingen ein. Andernfalls vergleiche die Adresse des rechten Endes mit dem Kubus vor dem Treffer.
+>Wiederhole den Vergleich mit einer anderen Anfangsstufe. Ab wann darf sich auch die Liste der nahen Verluste ändern?
+@19|Wie viel Platz braucht ein a?
+Darf ich die Blockbreite durch die Zahl der lebenden a teilen? Schreiben wir die Starts eines vollständigen Umlaufs der Reihe nach auf. Vom letzten Start gehen wir weiter bis zum ersten Start der nächsten Kopie. Alle Abstände zusammen ergeben die Breite W. Der Quotient W/A ist also der mittlere Abstand der A Starts.
+|Filter bis|Breite W|Anzahl A|Mittlerer Abstand
+|3|6|1|6
+|5|30|3|10
+|7|210|15|14
+|11|2 310|135|17,11
+|13|30 030|1 485|20,22
+Nach der 5 stehen die Starts bei 11, 17 und 29. Der nächste liegt bei 41. Die Abstände sind 6, 12 und 12. Ihr Mittel ist 10. Kein einziger Abstand kann 10 sein, da alle Starts denselben Rest modulo 6 haben.
+#Zwei Größen wachsen zugleich
+Eine neue Primzahl p vervielfacht die Breite mit p und die Anzahl mit p − 2. Der mittlere Abstand wächst also um den Faktor p/(p − 2). Die letzten zwei Tabellenwerte sind gerundet.
+>Für die Besetzung jedes beliebigen Intervalls bräuchten wir eine Schranke für die größte Lücke. Für die Zwillingsfrage genügt es, ausgewählte Fenster zu verstehen.
+@20|Eine Bilanz für den ganzen Streifen
+Halte nach der Vorsiebung N Kästchen fest. Jeder weitere Primfilter sei kleiner als alle Endpunkte. Trifft er eine der beiden Seiten, erhält das Kästchen eine Markierung. H zählt sämtliche Markierungen, R alle Markierungen nach der ersten im jeweiligen Kästchen. T zählt die leeren Kästchen.
+=T + H = N + R
+Ein leeres Kästchen trägt auf beiden Seiten eins bei. Bei h ≥ 1 Markierungen steht links h und rechts 1 + (h − 1). Die Summe beweist die Gleichung. H hat hier eine andere Bedeutung als in Kapitel VIII, wo wir verlorene Seiten zählten.
+#Wie viele Überschneidungen genügen?
+S₂ sei die Summe der Größen aller paarweisen Zeilenschnitte, S₃ die entsprechende Summe für Dreiergruppen. Jede Gruppe verschiedener Zeilen geht genau einmal ein.
+=T ≥ N − H + S₂ − S₃
+Ein leeres Kästchen trägt rechts eins bei. Für h ≥ 1 ergibt das Ausmultiplizieren der Anzahlen von Zweier- und Dreiergruppen den Wert −(h − 1)(h − 2)(h − 3)/6. Bis drei Treffer ist er null, danach negativ. Damit ist die Bonferroni-Schranke bewiesen.
+Auf A ergibt sich 5 − 7 + 3 − 0 = 1, auf B dagegen 5 − 7 + 3 − 1 = 0. Weil hier kein Kästchen mehr als drei Treffer hat, sind beide Werte exakt.
+>Prüfe ein Kästchen mit vier Punkten. Wie viele Paare von Punkten, wie viele Dreiergruppen und wie viele überzählige Treffer enthält es?
+@20|Wie lange garantiert das Sieb Leben?
+Wähle B aufeinanderfolgende ganze Zahlen als mögliche linke Enden. Zu jeder Primzahl p bis z verbieten wir die Reste 0 und −2 modulo p. Bei 2 fallen sie zusammen, bei jeder ungeraden Primzahl sind sie verschieden. In der klassischen Siebtheorie ist dies ein Sieb der Dimension zwei.
+#Ein Satz aus der Literatur
+Eine von Daniel Martin verwendete Folgerung aus dem Sieb von Diamond, Halberstam und Richert garantiert für hinreichend großes z einen Überlebenden, falls B größer als C mal z hoch (β₂ + ε) ist. Dabei ist ε eine beliebige feste positive Zahl. C darf von ihr abhängen. Die Siebgrenze β₂ liegt bei etwa 4,2664. Die Aussage gilt gleichmäßig für die Lage des Intervalls.
+Wähle ε so klein, dass β₂ + ε < 4,27. Setze z gleich dem ganzzahligen Anteil von B hoch 0,234. Es gilt
+=0,234 × 4,27 = 0,99918 < 1.
+Für hinreichend große B reicht der Abstand der Exponenten aus, um jede feste Konstante C auszugleichen. Eine praktisch brauchbare Mindestbreite folgt daraus noch nicht.
+#Was kann sich hinter einem L verbergen?
+Im Block von B bis 2B − 1 ist jede Seite höchstens 2B + 1. Fünf Primfaktoren oberhalb der Siebgrenze ergäben ein Produkt größer als B hoch 1,17. Für große B ist das ausgeschlossen. Zwei, drei oder vier Faktoren sind damit noch möglich.
+Die analytische Untergrenze stammt aus der Literatur. Im Lean-Projekt 1.29.0 sind Folgerungen unter ausdrücklich genannten Voraussetzungen geprüft. Die vollständige analytische Siebschranke und die Bestätigung der Siebgrenze bleiben dort Voraussetzungen.
+@20|Eine andere Partnerin
+Eine Primzahl n heißt Sophie-Germain-Primzahl, wenn auch 2n + 1 prim ist. Bei 11 ist das die 23. Dieselbe 11 beginnt mit der 13 einen Primzwilling. Was passiert bei 17 und 23?
+|Start n|n + 2|2n + 1
+|11|13, prim|23, prim
+|17|19, prim|35 = 5 × 7
+|23|25 = 5 × 5|47, prim
+|29|31, prim|59, prim
+#Zwei Möglichkeiten auszuscheiden
+Bei den Zwillingen prüfen wir n und n + 2, hier n und 2n + 1. Modulo 2 behalten beide Siebe genau die ungeraden Starts. Für jede ungerade Primzahl sperrt die zweite Germain-Bedingung den eindeutig bestimmten Rest mit 2n ≡ −1. Dieser Rest ist von null verschieden.
+Für jede ungerade Primzahl p bleiben also bei beiden Regeln p − 2 Reste. Der chinesische Restsatz liefert in jeder vollen Periode dieselbe Anzahl freier Starts. Modulo 30 sind es bei den Zwillingen 11, 17 und 29, bei Sophie Germain 11, 23 und 29.
+#Eine Umordnung
+Rechne modulo dem ungeraden Teil der Periode. Bilde n auf 4n ab. Die beiden Zwillingstests lauten jetzt 4n und 4n + 2 = 2(2n + 1). Die Multiplikation mit vier ist dort umkehrbar. Wähle anschließend den ungeraden Vertreter in der ganzen Periode.
+Die Abbildung erhält die Anzahl. Reihenfolge und Größe der Zahlen können sich ändern. Die Unendlichkeit ist für beide Familien offen.
+@20|Warum kleine Filter Mersenne-Zahlen verfehlen
+Betrachte M = 2ᵖ − 1. Zerfällt der Exponent p in ab mit a und b größer als eins, so teilt 2ᵃ − 1 nach der geometrischen Summenformel die Zahl M. Wir beginnen deshalb mit einem Primexponenten. Für 2 erhalten wir 3. Sei nun p ungerade.
+#Wann kehrt die Eins zurück?
+Sei q ein Primteiler von M. Schreibe die Potenzen von 2 modulo q auf. Der erste positive Exponent, bei dem wieder eine Eins erscheint, heißt die Ordnung von 2. Er teilt jeden weiteren Rückkehrzeitpunkt. Sonst ergäbe der Rest bei der Division einen kleineren positiven Rückkehrzeitpunkt.
+Die Ordnung teilt p und kann nicht eins sein. Sie ist also p. Nach dem kleinen Satz von Fermat kehrt die Eins auch bei q − 1 zurück. Daher teilt p die Zahl q − 1. Weil q und p ungerade sind, teilt sogar 2p diese Zahl.
+=q = 2kp + 1     mit einer ganzen Zahl k ≥ 1
+Jeder Primfilter unter 2p + 1 muss die Zahl verfehlen. Damit verstehen wir einen Vorteil gegenüber beliebigen Zahlen ähnlicher Größe. Wie oft auch alle größeren echten Teiler ausbleiben, ist eine andere Frage.
+#Bei der 11 treffen sich die beiden Familien
+Für p = 11 ist der erste mögliche Teiler 23. Tatsächlich gilt 2¹¹ − 1 = 2 047 = 23 × 89. Dieselbe 23, die aus der 11 eine Sophie-Germain-Primzahl macht, streicht ihre Mersenne-Zahl.
+>Versuche es mit p = 5. Der erste mögliche Teiler ist die Primzahl 11. Die 31 überlebt trotzdem. Auf der letzten Literaturseite steht der Grund.
+@20|Der letzte Test ist eine Ortsfrage
+Wähle B ≥ 5 und behalte die linken Enden B ≤ x < 2B. Berücksichtige auch das letzte mögliche rechte Ende 2B + 1. Setze den letzten Filter bei
+=z = ⌊√(2B + 1)⌋.
+Jede zusammengesetzte Seite hat einen Primteiler höchstens z. Jede prime Seite ist größer als z. Die leeren Kästchen entsprechen jetzt genau den Primzwillingen mit Start im Block.
+#Welche Blöcke brauchen wir?
+Gibt es unendlich viele Primzwillinge, können wir für B ihre immer größeren linken Enden wählen. Umgekehrt liefert jeder Erfolg bei beliebig großen B ein linkes Ende von mindestens B. Damit sind die beiden Aussagen gleichwertig. Ein Erfolg in jedem hinreichend großen Block wäre eine zusätzliche Forderung.
+#Das Ziel für das Multiplex-Sieb
+Beginne mit den N Paaren, die eine frühere Siebstufe überstanden haben. Bestimme H und R nur für die verbleibenden Filter bis z. Aus der Bilanz folgt als exaktes Kriterium für mindestens einen Überlebenden
+=R > H − N.
+Berechneten wir R, indem wir zuerst alle Überlebenden zählen, wären wir wieder am Anfang. Eine brauchbare untere Schranke müsste sich unabhängig aus den möglichen Orten der Überschneidungen ergeben.
+>Erzwingt die deterministische Struktur des Multiplex-Automaten so viele räumliche Überschneidungen der Treffer, dass eine permanente vollständige Vernichtung aller heranrückenden a unmöglich wird?
