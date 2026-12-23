@@ -1,97 +1,189 @@
-# LILA – The Loop-in-Loop Automaton
+# LILA — The Loop-in-Loop Automaton
 
-**LilaPrimeGap und 16 große Fenster.** [PRIMEGAP.cmd](PRIMEGAP.cmd) starten. [Anleitung und Speicherbedarf](PRIMEGAP.md)
+LILA is a Java implementation of Birke Heeren’s prime number automaton. It lets you watch a sieve unfold, count primes, and enumerate twin primes in intervals whose endpoints can reach **10²⁰**. The project began with a question about repeating patterns on paper strips. How much of the pattern do we need to unfold to decide which numbers survive?
 
-**BLOX für 23# und 29#.** [BLOX.cmd](BLOX.cmd) starten. [Anleitung](BLOX.md)
+A twin prime pair is a pair of primes `(p, p + 2)`. For example, `(167, 169)` looks promising until the filter for 13 marks 169 = 13². A surviving candidate becomes a confirmed pair only after both numbers have passed every necessary filter.
 
-**Filterrad 9.699.690 mit kleinen und großen Paarrädern.** [FEIN.cmd](FEIN.cmd) starten. [Anleitung](FEIN.md)
+**Coverage matters.** The large runs sample separate windows. The largest reported run covers 160 billion integers across 16 windows between 10¹⁹ and 10²⁰. The gaps between those windows remain unexamined by that run. These experiments do not establish the twin prime conjecture.
 
-**16 Kombinationen aus Filterrad und Paarfenster.** [MATRIX.cmd](MATRIX.cmd) starten. [Anleitung](MATRIX.md)
+## Choose a starting point
 
-**30, 210 und 2310 vergleichen.** [RAD.cmd](RAD.cmd) starten und [Anleitung](RAD.md) lesen.
+| Goal | Start here |
+|---|---|
+| See a sieve unfold | [Paper-strip demonstration](#watch-the-automaton) |
+| Count the eight pairs below 100 | [Quick start](#quick-start) |
+| Read results without running Java | [Reference data](daten/primzwillinge/README.md) and [window manifest](daten/primzwillinge/Fenster.csv) |
+| Reproduce the large runs | [Experiments](#experiments) and [PrimeGap protocol](#primegap-protocol) |
+| Parse and check the data | [File formats](#file-formats-and-verification) |
+| Back up the entire measurement directory | [Publishing measurements](#publishing-measurements) |
 
-[Alle 40 Primzwillingslisten als CSV in vier ZIP-Dateien](daten/primzwillinge/README.md) · MIT License · Copyright (c) 2026 Birke Heeren
+## Quick start
 
-**Fenstervergleich mit Bitdatei.** Unter Windows [SERIE.cmd](SERIE.cmd) starten. [Speicher, Filter und Messwerte](SERIE.md)
+Use the **lilalong** branch and a 64-bit JDK 21 or later. The Java code has no external library dependencies. The optional native benchmark can download primesieve. The Windows launchers and some console messages are in German.
 
-**Zehn Stichproben zwischen 10¹⁹ und 10²⁰.** [LILALONG.cmd](LILALONG.cmd) mit JDK 21 oder neuer starten. [Anleitung zu Bericht, CSV und ZIP](LILALONG.md)
+To avoid downloading potentially large measurement files, clone with Git LFS automatic downloads disabled. In PowerShell, run these lines in a new terminal.
 
-**Primzwillinge zählen.** Unter Windows [ZWILLINGE.cmd](ZWILLINGE.cmd) öffnen. [Anleitung und geprüfte Ergebnisse](benchmark/ZWILLINGE.md)
-
-**Geschwindigkeit einzelner Primzahlen vergleichen.** Unter Windows mit JDK 21 den entpackten Ordner öffnen und [TEST.cmd](TEST.cmd) starten. [Anleitung, Pausieren und Messmethode](benchmark/README.md)
-
-Wie lässt sich ein 60 Stellen langer Ausschnitt aus einem Band lesen, dessen Periode 39 Dezimalstellen hat? LILA speichert die Anweisungen zur Erzeugung des Bandes und entfaltet das gewünschte Fenster. Die beiden Java-Experimente beruhen auf Birke Heerens Primzahlautomaten. Die Implementierung und die Tests entstanden in Zusammenarbeit mit ChatGPT.
-
-## Einstieg in Eclipse
-
-Ein JDK 21 genügt. Es gibt keine externen Abhängigkeiten.
-
-1. Das Repository klonen und in Eclipse über **File → Import → General → Existing Projects into Workspace** den Ordner mit der Datei `.project` auswählen.
-2. Unter `src` die Klasse [Faltband](src/Faltband.java) öffnen und **Run As → Java Application** wählen.
-3. Stufe 7 einstellen und mit Versatz 0 auf **Auffalten** klicken. Die erste Adresse ist 8. Jede Zeile zeigt dieselben 60 Positionen nach einem weiteren Filter.
-4. Mit Versatz 30 erneut auffalten. Die Zeile F5 ist gleich geblieben, F7 hat sich verändert. Bei Versatz 210 stimmen wieder alle Zeilen mit dem Ausgangsbild überein.
-
-Für die parallele Zählung [FensterLabor](src/FensterLabor.java) starten. Die Ergebnisse erscheinen in der Konsole. Unter **Run Configurations → Arguments → Program arguments** lässt sich etwa `1 2 4 8 12 16 21` als Liste der Threadzahlen eintragen.
-
-## Start im Terminal
-
-Im Projektordner kompilieren und die grafische Ansicht starten.
-
-```sh
-javac -encoding UTF-8 -d bin src/Faltband.java src/FensterLabor.java
-java -cp bin Faltband
+```powershell
+$env:GIT_LFS_SKIP_SMUDGE = "1"
+git clone --branch lilalong https://github.com/cerebrummi/loopinloop.git
+Remove-Item Env:GIT_LFS_SKIP_SMUDGE
+Set-Location loopinloop
 ```
 
-Beide Tests funktionieren auch ohne grafischen Desktop.
+For a full data checkout, install [Git LFS](https://git-lfs.com/), then run `git lfs install --local` and `git lfs pull` inside the clone. Until the download completes, large files may be small text pointers. **Use a separate working copy for new experiments** if you want to preserve an archived run. Only use existing filter files after fetching the real LFS objects. For a lightweight run, use the quick start below, which requires no stored filter files.
 
-```sh
-java -Xmx96m -Djava.awt.headless=true -cp bin Faltband test
-java -Xmx96m -cp bin FensterLabor test
+Compile from the project root. With PowerShell and a JDK installed under `JAVA_HOME`, use the following commands.
+
+```powershell
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+java -version
+New-Item -ItemType Directory -Force out | Out-Null
+$sources = (Get-ChildItem -Path src -Filter *.java).FullName
+javac -encoding UTF-8 -proc:none -d out $sources
+java -cp out LilaFenster 1 100
 ```
 
-Den Zeitvergleich mit je drei Durchgängen starten.
+On Linux or macOS with the JDK on your path, run
 
 ```sh
-java -Xmx96m -cp bin FensterLabor 1 2 4 8
+mkdir -p out
+javac -encoding UTF-8 -proc:none -d out src/*.java
+java -cp out LilaFenster 1 100
 ```
 
-## Wie das Faltband arbeitet
+Arguments are the first integer and the **number of integers**, in that order. The interval is closed at both ends. The example prints the pairs starting at 3, 5, 11, 17, 29, 41, 59, and 71. The last line should read `Paare im Fenster = 8`.
 
-Im Zustand n liegt am Kopf CP[1] die Adresse n + 1. L bezeichnet eine bislang freie Stelle, M eine markierte. Die Periode ist das Produkt der Primzahlen bis n. Zu Beginn bei n = 1 besteht sie aus einem L.
+### Run a small end-to-end check
 
-- **Shift (S)** liest das Kopfsymbol und rückt um eine Stelle weiter.
-- **Expand (X)** wiederholt bei einem gelesenen L die verschobene Periode p-mal. Dabei ist p die gerade erkannte Primzahl.
-- **Filter (F)** markiert die Vielfachen von p, beginnend bei 2p rechts vom bereits gelesenen p.
+```sh
+java -cp out LilaLongTest
+java -cp out PrimeGapTest
+java -Xmx512m -cp out PrimeGapLauf test
+```
 
-Ein M am Kopf löst nur Shift aus. Die periodische Darstellung gilt auch über den Bandrand hinweg. Sie stellt den aktuellen Siebzustand dar. Bereits ausgegebene Primzahlen können daher bei Rückblick auf frühere Adressen als M erscheinen.
+Keep the final argument `test` for the small experiment. It creates a separate run under `messungen/GapTest-*/`, uses filter primes up to 10⁶, and exercises the comparison, both measurement stages, CSV export, ZIP packaging, and overlap checks. In the small test the second stage yields 29,499 pairs across 16 windows of one million integers each.
 
-**Faltband** verknüpft jede Filterstufe mit ihrem Vorgänger. Bei einem lebenden Kopf erhält der Kern die nächste Primzahl als kleinste Zahl ab 2, die zur bisherigen Breite teilerfremd ist. Für ein Fenster der Länge m genügen vom Vorgänger mit Breite w genau min(m, w) Stellen als Ausgangsmuster. Dasselbe Arbeitsfeld wird beim Entfalten wiederholt und gefiltert.
+## Watch the automaton
 
-**FensterLabor** speichert nur die selbst erzeugte Filterliste und verwendet beim Aufbau einen Schrittzähler. Ab Stufe n ≥ 2 darf es bis n² vorauslesen. Jede zusammengesetzte Zahl in diesem Abschnitt hat einen Primteiler bis n. Die einzelnen Schritte werden in Reihenfolge verarbeitet. Anschließend bearbeiten mehrere Threads unabhängige Fenster mit je einem wiederverwendbaren Puffer von 524.288 Bytes. Die Zählung erfasst die bereits gespeicherten Primzahlen und die freien Stellen oberhalb von n bis zur gewünschten Grenze.
+Run `java -cp out Faltband` on a graphical desktop. In Eclipse, import the existing project and run [Faltband](src/Faltband.java) as a Java application. Choose stage 7, offset 0, and click **Auffalten** (Unfold). The first address is 8. Try offset 30. Row F5 repeats while F7 changes. At offset 210, both rows repeat. The extra factor of seven explains the difference.
 
-| Eigenschaft | Faltband | FensterLabor |
+At stage n, the head of the cyclic tape CP points to n + 1. Its period is the product of the primes up to n, called the primorial. At stage 1 the tape contains a single L. L means the position is still live. M means a filter has marked it.
+
+1. **Shift (S)** reads the head and advances one position.
+2. **Expand (X)** repeats the shifted period p times when the head identifies a new prime p.
+3. **Filter (F)** marks multiples of p on the forward tape, starting at 2p.
+
+An M at the head triggers only Shift. An L farther along the tape can still be composite. Above n and through n², every composite has a prime divisor at most n. This observation gives [FensterLabor](src/FensterLabor.java) a safe look-ahead range for n ≥ 2. A fixed window in the current sieve state can therefore answer a local question without storing the full period.
+
+| Interface | Addressing | Live position | Marked position |
+|---|---|---|---|
+| Faltband | Offset from the head, using BigInteger | 1 | 0 |
+| FensterLabor | Absolute positive address, using long | 0 | 1 |
+
+Run `java -Djava.awt.headless=true -cp out Faltband test` and `java -cp out FensterLabor test` for additional tests. Earlier runs are documented in [Faltband results](results/faltband.txt), [FensterLabor results](results/fensterlabor.txt), and [initial timings](results/erster-lauf.txt).
+
+## How LILA finds twin primes
+
+Every twin pair after (3, 5) has the form (6k − 1, 6k + 1). The basic pair window uses one bit per candidate center 6k. Either side can disqualify the pair. For a window ending at b, LILA uses prime filters through floor(√b). It preserves the filter prime itself and handles (3, 5) separately. Both members must be inside the window. To partition a continuous search into adjacent closed windows, overlap by exactly two integers so every possible left endpoint is tested once.
+
+A **filter wheel** stores the residue classes used to read the filter primes. A **pair wheel** restricts the possible left endpoints. For example, modulo 30 the eight prime residues are 1, 7, 11, 13, 17, 19, 23, and 29. Only 11, 17, and 29 can begin a pair whose members are both coprime to 30. This example applies above the wheel primes.
+
+[LilaLong](src/LilaLong.java) stores an absolute address as high × 2²⁹ + low, with checked bounds from 0 to 10²⁰. [LilaFenster](src/LilaFenster.java) uses relative bit positions inside each window. [LilaCache](src/LilaCache.java) reads packed, memory-mapped filters. [LilaPrimeGap](src/LilaPrimeGap.java) stores half the gaps between consecutive filter primes starting at 5, using absolute restart positions every 4,096 entries and an escape for large gaps.
+
+## Experiments
+
+Run a Windows launcher from the repository root. Start one at a time. The linked German notes provide implementation details. The current repository-wide publication policy below supersedes older notes about keeping measurements local.
+
+| Launcher | Purpose | Guide |
 |---|---|---|
-| Adressierung | Versatz ab CP[1], BigInteger | absolute Adresse ab 1, long |
-| Rückgabe von fenster | 1 für L, 0 für M | 0 für L, 1 für M |
-| Grenzen der Demo | Stufen 1 bis 101, 60 sichtbare Stellen | Stufen 1 bis 1.000.000, Zählgrenze höchstens n² |
+| TEST.cmd | Compare single-prime sieves, optionally including primesieve | [Benchmark](benchmark/README.md) |
+| ZWILLINGE.cmd | Count pairs from the beginning with checkpoints | [Counting](benchmark/ZWILLINGE.md) |
+| LILALONG.cmd | Count ten separate high windows of 100,000 integers | [High addresses](LILALONG.md) |
+| SERIE.cmd | Compare four window widths and reuse a mapped filter | [Series](SERIE.md) |
+| RAD.cmd | Compare small wheels | [Wheels](RAD.md) |
+| MATRIX.cmd | Vary the filter and pair wheels independently | [Matrix](MATRIX.md) |
+| FEIN.cmd | Compare index compression and thread counts | [Indexing](FEIN.md) |
+| BLOX.cmd | Compare 23# and 29# representations with the 19# control | [BLOX](BLOX.md) |
+| PRIMEGAP.cmd | Compare 19# and prime gaps, then export 16 large windows per stage | [PrimeGap](PRIMEGAP.md) |
 
-## Was getestet wurde
+Use PAUSE.cmd only with launchers that explicitly support it. An archived PAUSE file or checkpoint can change how a subsequent run starts. Use a clean working directory for a fresh benchmark.
 
-- Die [Faltband-Prüfung](results/faltband.txt) vergleicht die Stufen 1 bis 19 vollständig mit einem expliziten Band. Bei 29 und 101 prüft sie jeweils 100 Fenster mit 257 Stellen per ggT. Die Swing-Komponenten wurden ohne Bildschirm getestet.
-- [FensterLabor](results/fensterlabor.txt) vergleicht die beiden Implementierungen einschließlich Periodenüberläufen. Bei Stufe 1.000.000 enthält die Liste 78.498 Filter. Die letzte Primzahl ist 999.983. Die 313.992 Bytes beziehen sich nur auf die int-Werte. Die letzten 1.024 Stellen bis einschließlich 10¹² wurden per Probeteilung geprüft. Eine vollständige Auszählung bis 10¹² steht aus.
-- Die Zählung bis 10⁸ liefert 5.761.455 Primzahlen. Für 10⁹ genügt Stufe 31.623. Alle zwölf Durchläufe lieferten 50.847.534 Primzahlen.
+## PrimeGap protocol
 
-### Messungen bis 10⁹
+The full Windows run needs at least 8 GB of free disk space at startup and allows an 8 GiB Java heap. Allow additional space for Git LFS when publishing. This launcher has no automatic resume. It first compares the two filter readers over four rounds with eight threads. After timing, it checks the ten pair lists against the [reference hashes](daten/primzwillinge/Fenster.csv). The lower median selects the reader for the 16-thread stages. The stage times include writing the pair archives. Compare times only within the same protocol.
 
-Mediane in Sekunden aus je drei Läufen mit OpenJDK 21 und maximal 96 MiB Java-Heap in der Testumgebung. Die Zeit umfasst die parallele Zählung und das Erzeugen der Threads. Der Filteraufbau ist separat. Diese Werte hängen von Hardware, JVM und Systemlast ab.
+For a width W, use the following inclusive boundaries. IDs are local to the run.
 
-| Threads | [Erster Lauf](results/erster-lauf.txt) | [Wiederholung](results/fensterlabor.txt) |
-|---:|---:|---:|
-| 1 | 1,252 | 1,218 |
-| 2 | 0,623 | 0,611 |
-| 4 | 0,329 | 0,315 |
-| 8 | 0,166 | 0,169 |
+| Window ID | First integer | Last integer |
+|---|---|---|
+| i = 1 through 9 | i × 10¹⁹ | i × 10¹⁹ + W − 1 |
+| 10 | 10²⁰ − W + 1 | 10²⁰ |
+| i = 11 through 16 | (2i − 19) × 5 × 10¹⁸ | first integer + W − 1 |
 
-LILA ist ein Arbeitsname. Das fensterweise Sieben ist mit dem segmentierten Sieb des Eratosthenes verwandt. Zum Vergleich siehe die [Algorithmen von primesieve](https://github.com/kimwalisch/primesieve/blob/master/doc/ALGORITHMS.md).
+The reported Captiva run used Windows 11 and Java 26.0.1. The filter comparison took 4.800 seconds for 19# and 3.925 seconds for LilaPrimeGap, using medians. These are measurements on one machine.
 
-[MIT-Lizenz](LICENSE)
+| Integers per window | Distinct integers in stage | Twin pairs | Seconds including export |
+|---:|---:|---:|---:|
+| 1,000,000,000 | 16,000,000,000 | 10,359,849 | 43.370 |
+| 10,000,000,000 | 160,000,000,000 | 103,586,443 | 442.232 |
+
+**Do not add the two totals.** Each larger window contains its smaller counterpart. Ten first-stage windows include a known reference interval. The six intermediate locations have no prior reference. The second stage checks all 16 embedded first-stage lists. These checks establish consistency on the overlaps. They leave the new outer portions without an independent recount.
+
+## File formats and verification
+
+The curated [reference directory](daten/primzwillinge/) contains 40 pair lists in four archives. For raw data, look under `messungen/` in the checked-out commit. The following layout describes generated outputs. Their availability on GitHub depends on which runs have been committed and pushed.
+
+| PrimeGap path relative to the run directory | Contents |
+|---|---|
+| Bericht.txt | Runtime, OS, filter preparation, winner, and stage totals |
+| Vergleich.csv | One comparison per row. Zeit_ns is elapsed time in nanoseconds |
+| Fenster.csv | Width, ID, inclusive bounds, count, SHA-256, and overlap status |
+| PrimeGap.zip | The three summary files only |
+| Paare-{width}-{id}.zip | One complete pair CSV and its license |
+
+Read CSV as UTF-8 with a semicolon delimiter. Preserve addresses as exact integers or decimal strings. JavaScript readers should use BigInt. In Excel, import address columns as text. Large lists may exceed spreadsheet row limits. The column names `Breite`, `Fenster`, `Von`, `Bis`, and `Paare` mean width, window ID, first integer, last integer, and pair count. The pair columns are `p` and `p_plus_2`.
+
+The following Python 3 example checks archived CSV bytes against the recorded digest, validates order and bounds, and counts pairs without loading a whole list into memory. Run it from a completed PrimeGap directory. It does not test primality independently.
+
+```python
+import csv
+import hashlib
+import zipfile
+
+with open("Fenster.csv", encoding="utf-8", newline="") as manifest:
+    for row in csv.DictReader(manifest, delimiter=";"):
+        stem = f"Paare-{row['Breite']}-{row['Fenster']}"
+        lo, hi = int(row["Von"]), int(row["Bis"])
+        digest = hashlib.sha256()
+        previous, count = lo - 1, 0
+        with zipfile.ZipFile(stem + ".zip") as archive:
+            with archive.open(stem + ".csv") as pairs:
+                header = next(pairs)
+                if header.rstrip() != b"p;p_plus_2":
+                    raise ValueError(stem)
+                digest.update(header)
+                for line in pairs:
+                    digest.update(line)
+                    p, q = map(int, line.split(b";"))
+                    if not (previous < p and lo <= p and q == p + 2 <= hi):
+                        raise ValueError((stem, p, q))
+                    previous, count = p, count + 1
+        if count != int(row["Paare"]) or digest.hexdigest() != row["SHA256_CSV"]:
+            raise ValueError(stem)
+        print(stem, count, "OK")
+```
+
+## Publishing measurements
+
+The entire `messungen/` tree is eligible for version control, including caches, complete lists, summaries, checkpoints, and temporary files. Git tracks files, so empty directories are omitted. Git LFS manages .bits, .zip, .part, and .tmp files in this tree. Plain CSV and text files remain readable directly in Git. The repository preserves raw line endings within this tree.
+
+1. Stop all LILA jobs. Check available disk space and your [GitHub LFS storage and bandwidth allowance](https://docs.github.com/en/billing/concepts/product-billing/git-lfs). Each new version of a large file can use additional storage.
+2. On the lilalong branch, run **MESSUNGEN.cmd** from the project root. It configures local Git LFS, reports the folder size, and asks whether to stage the whole directory. It requires Git and Git LFS. It does not commit or push.
+3. In Sourcetree, review the staged files, including any deletions, machine details, and third-party downloads. Commit the measurement files and push to lilalong. Check that the push completes. A pull alone only retrieves remote changes.
+4. To check a backup, use a separate clone with Git LFS installed. Run `git lfs pull` and `git lfs fsck`, then compare the manifests and pair archives with the originals. Keep the originals until verification is complete.
+
+For command-line staging, run `git lfs install --local` followed by `git add -f -- messungen/` and inspect `git status --short`. Git LFS pointer files in a checkout indicate that the corresponding binary contents may still need to be fetched. A .part or .tmp file may be incomplete, even if it is tracked.
+
+## Authorship and license
+
+Birke Heeren developed the automaton. The implementation and experiments were developed with assistance from ChatGPT. See the [MIT License](LICENSE), copyright © 2026 Birke Heeren. Third-party software retains its own license.
