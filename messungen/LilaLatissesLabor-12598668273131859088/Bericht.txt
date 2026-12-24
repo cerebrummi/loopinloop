@@ -1,0 +1,2 @@
+Java 26.0.1 | Windows 11
+Single worker; seed 20261224; 100000 addresses; one warmup, five rotated trials. PASS
