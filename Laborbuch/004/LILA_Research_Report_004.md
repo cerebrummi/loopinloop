@@ -1,0 +1,57 @@
+# LILA Research Report 004 — LilaLatisses: primorial numeration and hierarchical multiplication boards
+
+**December 24, 2026 | Birke Heeren: mathematical research concept; AI-assisted formalization**
+
+**Status: opening definitions and research questions, not a completed experimental report.**
+
+## Origin and terminology
+Birke Heeren recalls an earlier primorial number system with increasing digit alphabets from right to left, integer-valued digits, and dots separating digits. The original source has not been recovered; the following is a mathematically consistent reconstruction, not a claim about the exact historical implementation.
+
+A *Latisse* (German neuter: das Latisse; plural: die Latisses) is the multiplication table of the group of units modulo a positive integer m, particularly a primorial. This project term denotes a classical algebraic object, not a newly discovered group. LilaLatisses names the new research direction. The existing LilaPrimorial class, with its combined initial radix 6, remains a separate reference implementation.
+
+## Definition 1 — Primorial numeration
+Let p_i be the i-th prime, P_0 = 1, and P_i = product of p_1 through p_i. A nonnegative integer has a unique finite mixed-radix expansion
+
+    x = sum_i d_i P_i,    0 <= d_i < p_(i+1).
+
+Existence and uniqueness follow by successive Euclidean division by the prime radices. Digits are written most significant first, separated by dots. For example, 419 = 1.6.4.2.1, with weights 210, 30, 6, 2, 1. Every prime receives its own radix, including 2 and 3.
+
+The lowest n digits encode x mod P_n. A fixed-width packed digit representation requires ceil(log2(p_(i+1))) bits per digit; unused bit patterns must be rejected. The unsigned 96-bit address domain remains the target, but packed storage may require more than 96 bits. Packing does not imply ordinary binary arithmetic.
+
+## Definition 2 — Latisse
+For m >= 2 let G_m = (Z/mZ)^×, represented by residues r in [0,m) with gcd(r,m)=1. Define
+
+    L_m(a,b) = (a*b) mod m,    a,b in G_m.
+
+The Latisse is the finite Cayley table of G_m. Multiplication is associative and commutative, has identity 1, and every element has an inverse. Each row and column is a permutation of G_m. Addition is not closed on G_m (7+11=18 modulo 30). For nonunit residues a full residue-ring table would be a different object.
+
+For m=30, G_m={1,7,11,13,17,19,23,29}; 7*11 maps to 17. See latisse30.csv. A Latisse encodes residue multiplication, not a complete prime factorization or prime multiplicities.
+
+## Definition 3 — Hierarchical extension
+For P=P_n and q=p_(n+1), gcd(P,q)=1. The Chinese remainder theorem gives the group isomorphism
+
+    G_(Pq) -> G_P × G_q,
+    x -> (x mod P, x mod q).
+
+Multiplication in these coordinates is componentwise. Reduction to G_P is a surjective homomorphism, with kernel isomorphic to G_q. Thus a larger Latisse is the direct-product multiplication table of smaller Latisses, up to relabeling. This is a precise algebraic extension law; it does not assert a separate arithmetic of arbitrary tables.
+
+In primorial digits, a lift is x=r+P*d, 0<=d<q. For r in G_P, exactly one digit d is excluded by q, namely d = -r*P^(-1) mod q. The other q-1 lifts are units. This corresponds to replication and filtering in the prime automaton.
+
+For multiplication of two lifts x=r+P*d and y=s+P*e, write rs=t+P*c, with t=rs mod P and c=floor(rs/P). The resulting lower residue is t and the next digit is
+
+    f = (c + r*e + s*d + P*d*e) mod q.
+
+This exact identity follows by expanding xy and reducing modulo Pq. It also exposes a limitation: the smaller Latisse gives t but not necessarily the carry c. Whether additional carry information can be stored economically or avoided is an open engineering question for this project.
+
+## Definition 4 — Rechenbrett (multiplication board)
+A multiplication board stores finite residue tables and reads them to evaluate multiplication. In CRT coordinates it can use separate prime tables rather than a full primorial table. For P=30030, phi(P)=5760, so a full table contains 33,177,600 entries. Separate tables for 3,5,7,11,13 contain 4+16+36+100+144=300 entries; the unit group modulo 2 is trivial. These are entry counts, not measured byte sizes or speedups. Coordinate conversion, indexing and reconstruction have costs.
+
+## Research program
+1. Establish exact arithmetic in the reconstructed primorial digits, including carries, addition, subtraction, multiplication and conversion.
+2. Investigate the lift identity and whether carry tables or recursive computation enable an efficient Latisse arithmetic in primorial coordinates.
+3. Compare a full Latisse, factored CRT boards, and recursive primorial boards, separating construction, conversion, lookup and reconstruction costs.
+4. Test packed digit extraction and end-pattern filters; distinguish divisibility by wheel primes from full factorization.
+5. Only after correctness tests, compare performance with the existing LilaPrimorial and remainder-band implementations. Store durable mathematical tables in Silo if useful.
+
+## Scope and limitations
+The group law, CRT, mixed-radix representation and lift identity are established mathematics or elementary consequences. The research question is their concrete combination with the prime automaton, packed digits and persistent boards. No novelty, performance advantage or full 96-bit sieve capability is claimed. No LilaLatisses implementation has yet been created.
