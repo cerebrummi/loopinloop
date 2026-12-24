@@ -1,0 +1,1 @@
+PASS. Exact weak orders with ties. Zero means no unique bound found within sample. All eligible prime prefixes tested until uniqueness. Independent direct birth checks at decisive bound. Single worker.
