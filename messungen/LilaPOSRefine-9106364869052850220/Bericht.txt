@@ -1,0 +1,1 @@
+PASS: partition invariants and known fingerprint bounds where reached. Exact comparison strings, not hash-only equality. Single worker. Unresolved final rows mean bound 283 insufficient.
