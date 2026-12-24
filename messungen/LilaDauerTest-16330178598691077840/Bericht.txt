@@ -1,0 +1,4 @@
+Java 26.0.1+8-34 | Windows 11
+Start 10000000000000000000 width 100000000 step 99999996
+Primes 151876930; threads 2; test true
+Digest verification per window; total is sum of initialization and timed window phases, excludes hashing. Eight-hour hard limit, 450-minute soft limit.
