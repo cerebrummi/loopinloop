@@ -7,7 +7,7 @@
 ## Origin and terminology
 Birke Heeren recalls an earlier primorial number system with increasing digit alphabets from right to left, integer-valued digits, and dots separating digits. The original source has not been recovered; the following is a mathematically consistent reconstruction, not a claim about the exact historical implementation.
 
-A *Latisse* (German feminine: die Latisse; plural: die Latisses) is the multiplication table of the group of units modulo a positive integer m, particularly a primorial. This project term denotes a classical algebraic object, not a newly discovered group. LilaLatisses names the new research direction. The existing LilaPrimorial class, with its combined initial radix 6, remains a separate reference implementation.
+A *Latisse* (German neuter: das Latisse; plural: die Latisses) is the multiplication table of the group of units modulo a positive integer m, particularly a primorial. This project term denotes a classical algebraic object, not a newly discovered group. LilaLatisses names the new research direction. The existing LilaPrimorial class, with its combined initial radix 6, remains a separate reference implementation.
 
 ## Definition 1 — Primorial numeration
 Let p_i be the i-th prime, P_0 = 1, and P_i = product of p_1 through p_i. A nonnegative integer has a unique finite mixed-radix expansion
