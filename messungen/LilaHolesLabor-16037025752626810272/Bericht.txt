@@ -1,0 +1,1 @@
+PASS. Limit 30030. All reduced residue classes through 13#. Includes 1 as squarefree with mu=lambda=1. Zero in birth columns means absent within finite range. Births distinguish first divisible, first composite divisible, and first composite with least factor p. Independent trial division checks all factor counts. Prime-only event rows omitted. Single worker.
