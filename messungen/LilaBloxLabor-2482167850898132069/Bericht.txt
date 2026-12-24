@@ -1,0 +1,1 @@
+PASS. Canonical residues, full lifts through 19#, single worker, 2 warmups, 5 trials. Holes: first occurrence of least prime factor in each envelope; not first occurrence of any prime factor. Independent trial division checks all 20000 positions. Timings include allocation and table construction.
