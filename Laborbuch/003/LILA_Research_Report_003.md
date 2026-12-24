@@ -44,7 +44,7 @@ The subsequent 17-worker run prepared 2,048 reference windows, but the user stop
 | LilaDecimal |38.944|38.790|
 | LilaPrimorial |4327.151|—|
 
-All displayed completed series reported PASS. The duration experiment compares counts and SHA-256 digests, not retained full lists. Its timing excludes hashing. Raw duration CSV files were not present in the inspected repository tree; these values are user-reported console observations, not independently verified archived data. No medians are inferred from incomplete trials.
+All displayed completed series reported PASS. The duration experiment compares counts and SHA-256 digests, not retained full lists. Its timing excludes hashing. The duration CSV files were subsequently archived and inspected. All eight completed 128-window series (1,024 measured window rows) agree in pair counts and SHA-256 digests for every corresponding window. Each series contains 8,828,789 pairs. The run metadata records 151,876,933 shared prime entries. See [duration measurements](../../messungen/LilaDauerLabor-8669758160630543021/) and [smoke-test archive](../../messungen/LilaDauerTest-16330178598691077840/). No medians are inferred from incomplete trials.
 
 LilaPrimorial was about 151 times slower than Compact in the first trial. Inspection of LilaPrimorial.mod shows that moduli outside its radix bases trigger decimal().mod(p), reconstructing the address via BigInteger on each call. This is a concrete implementation bottleneck, not evidence against primorial numeration in general. Direct mixed-radix Horner evaluation and once-per-window conversion are untested alternatives.
 
