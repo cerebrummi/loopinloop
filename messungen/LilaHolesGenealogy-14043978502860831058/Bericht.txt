@@ -1,0 +1,1 @@
+PASS. Prime bound 31. Independent birth checks 32098. Canonical positive residue classes; composite births only, not prime activation. Ties share competition rank. Inversions exclude ties in either order. Orders compared on common surviving primes. Distinct orders refer only to finite prime sample.
