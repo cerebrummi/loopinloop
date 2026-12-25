@@ -4,7 +4,7 @@ import java.util.Random;
 /** Implicit folded twin wheel. Candidates, not primality certificates. */
 public final class LilaTwinFaltungen {
     private static final BigInteger ONE=BigInteger.ONE,TWO=BigInteger.TWO,SIX=BigInteger.valueOf(6);
-    private static final int[] PRIMES={3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97};
+    private static final int[] PRIMES=java.util.stream.IntStream.rangeClosed(3,997).filter(p->{for(int d=2;d*d<=p;d++)if(p%d==0)return false;return true;}).toArray();
     private final LilaTwinFaltungen parent;
     private final BigInteger prime;
     public final BigInteger period,count;
