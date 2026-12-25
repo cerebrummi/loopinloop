@@ -1,0 +1,2 @@
+Java 26.0.1+8-34
+Single worker; 4096 absolute addresses per trial; 3 warmups, 7 rotated trials. Both methods return identical arrays before timing. Starts 100 positions before a period boundary. Setup, address reconstruction and array allocation included. No primality testing or retained heap measurement.
