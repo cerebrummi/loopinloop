@@ -1,0 +1,2 @@
+Java 26.0.1 | Windows 11
+Single worker; seed 20261225; 100000 operations per trial; 3 warmups; 7 rotated trials. Preconstructed operands; 48-bit by 47-bit inputs; exact arithmetic; allocation included. No retained heap measurement.
