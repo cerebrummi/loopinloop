@@ -1,0 +1,2 @@
+Java 26.0.1 | Windows 11
+256 twin-admissible starts modulo 30030; stride 30030; 96-bit addresses; seed 20261225. Single worker. Preparation and conversion included; input generation and oracle excluded. RemainderBand is a new long-based prototype, not LilaRestbandCompact. No full sieve or retained heap measurement.
