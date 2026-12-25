@@ -1,0 +1,1 @@
+Java 26.0.1; seed 20261225; 4 warmups, 7 rotated trials; single worker; op 0 add, 1 subtract, 2 compare, 3 modulo, 4 advance. ThreeArrays only modulo. Both object layouts use adaptive unsigned Horner; extraction differs. Benchmark inputs 95-bit, independent boundary and random 96-bit checks. Result storage included, oracle outside timing. No object size measurement.
