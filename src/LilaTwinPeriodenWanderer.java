@@ -22,12 +22,16 @@ public final class LilaTwinPeriodenWanderer {
     public static void main(String[] args){
         Random rng=new Random(20261225);
         int checks=0;
+        try {
+            new LilaTwinPeriodenWanderer(LilaTwinFaltungen.of(3),ONE.negate());
+            throw new AssertionError("Negative start accepted");
+        } catch(IllegalArgumentException expected) { /* expected */ }
         for(int p:new int[]{3,5,7,11,13,19,47,97}){
             var w=LilaTwinFaltungen.of(p);
             for(int exp:new int[]{0,20,100,1000}){
                 BigInteger base=BigInteger.TEN.pow(exp).divide(w.period).multiply(w.period);
                 for(int j=0;j<32;j++){
-                    BigInteger start=base.add(j<8?w.period.subtract(BigInteger.valueOf(j+1)):new BigInteger(w.period.bitLength(),rng).mod(w.period));
+                    BigInteger start=base.add(j<8?w.period.subtract(BigInteger.valueOf(j+1)).max(BigInteger.ZERO):new BigInteger(w.period.bitLength(),rng).mod(w.period));
                     var cursor=new LilaTwinPeriodenWanderer(w,start);
                     BigInteger expected=w.next(start);
                     for(int i=0;i<64;i++){
