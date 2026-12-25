@@ -1,0 +1,8 @@
+Java 26.0.1+8-34
+Seed 20261225; single worker; 256 operations per trial; one validation run and three rotated timed trials.
+Methods perform different tasks, not interchangeable benchmarks.
+Address exponents 20,50,100,1000; wheel primes 19,47,97.
+Genealogical child checks 129152
+100-digit search from 10^99, wheel 97#, limit 100000 candidates or 3 probable pairs.
+Examined 1149; probable left 43; probable pairs 3; elapsed_ns 82843600
+Probable primality only, not certificates. Retained heap not measured.
