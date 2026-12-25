@@ -42,6 +42,27 @@ public record LilaLazy(long high, int low) implements Comparable<LilaLazy> {
     /** Exact remainder using unsigned Horner reduction with adaptive limb widths. */
     public long mod(long p) {
         if (p <= 0) throw new ArithmeticException("Nonpositive modulus");
+        if (p <= (1L << 32)) return modReference(p);
+        int width = Long.numberOfLeadingZeros(p - 1);
+        long r = 0;
+        for (int end = 96; end > 0;) {
+            int k = Math.min(width, end);
+            int shift = end - k;
+            long bits;
+            if (shift >= 32) bits = high >>> (shift - 32);
+            else {
+                bits = Integer.toUnsignedLong(low) >>> shift;
+                if (end > 32) bits |= high << (32 - shift);
+            }
+            bits &= (1L << k) - 1;
+            r = Long.remainderUnsigned((r << k) | bits, p);
+            end = shift;
+        }
+        return r;
+    }
+    /** Previous implementation, retained for reproducible comparisons. */
+    long modReference(long p) {
+        if (p <= 0) throw new ArithmeticException("Nonpositive modulus");
         if (p > (1L << 32)) {
             if (p > (1L << 48)) return value().mod(BigInteger.valueOf(p)).longValueExact();
             long r = 0;
