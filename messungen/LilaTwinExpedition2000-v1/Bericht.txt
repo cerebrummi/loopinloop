@@ -1,0 +1,1 @@
+Start 10^1999; 1000 windows of 100000 left endpoints; 17 workers; primes <=10000000; certainty 128; probable primes only. Completed windows are atomic CSV files with completion footer. Right endpoint may exceed window. Java 26.0.1+8-34
