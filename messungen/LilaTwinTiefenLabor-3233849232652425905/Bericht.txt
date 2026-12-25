@@ -1,0 +1,2 @@
+Java 26.0.1+8-34
+Single worker; six wheel depths; two fixed windows of 100000 left positions; right partner may lie outside window. One validation and warmup search, three rotated timed searches. Independent exhaustive gcd candidate validation; probable twin lists compared across depths. Wheel construction excluded; cursor setup and primality tests included. Certainty 128, no certificates. No retained heap measurement.
