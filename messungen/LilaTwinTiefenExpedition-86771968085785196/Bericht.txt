@@ -1,0 +1,2 @@
+Java 26.0.1+8-34
+Single worker, one fixed 100000-position window per digit size. Incremental segmented twin sieve: nested surviving sets, not full genealogical rank storage. Prime generation excluded from timings. Each stage checked on first 128 positions by independent modular oracle; 997 stage checked over full window against existing cursor. Probable pair lists identical across depths. Certainty 128; no certificates. One exploratory timing per configuration, not a benchmark.
