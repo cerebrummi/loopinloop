@@ -22,6 +22,61 @@ public final class LilaTwinExpedition2000 {
         }
         return live;
     }
+    static final Path SILO=Path.of("Silo","TwinResidues-v1-10pow1999-limit10000000.bin");
+    static byte[] digest(byte[] data,int length)throws Exception{
+        var md=java.security.MessageDigest.getInstance("SHA-256");
+        md.update(data,0,length);return md.digest();
+    }
+    static void saveSilo(Path path)throws Exception{
+        var bytes=new java.io.ByteArrayOutputStream();
+        try(var out=new java.io.DataOutputStream(bytes)){
+            out.writeUTF("LILA-TWIN-RESIDUES-v1");
+            out.writeUTF(START.toString());out.writeInt(LIMIT);out.writeInt(primes.length);
+            for(int i=0;i<primes.length;i++){out.writeInt(primes[i]);out.writeInt(residues[i]);}
+        }
+        byte[] payload=bytes.toByteArray();bytes.write(digest(payload,payload.length));
+        Files.createDirectories(path.getParent());
+        Path tmp=Files.createTempFile(path.getParent(),"twin-residues-",".tmp");
+        try{
+            Files.write(tmp,bytes.toByteArray());
+            try(var ch=FileChannel.open(tmp,StandardOpenOption.WRITE)){ch.force(true);}
+            Files.move(tmp,path,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);
+        }finally{Files.deleteIfExists(tmp);}
+    }
+    static void loadSilo(Path path)throws Exception{
+        if(Files.size(path)>6000000||Files.size(path)<32)throw new java.io.IOException("Invalid Silo length");
+        byte[] data=Files.readAllBytes(path);int n=data.length-32;
+        if(!java.security.MessageDigest.isEqual(digest(data,n),Arrays.copyOfRange(data,n,data.length)))
+            throw new java.io.IOException("Silo checksum mismatch");
+        try(var in=new java.io.DataInputStream(new java.io.ByteArrayInputStream(data,0,n))){
+            if(!in.readUTF().equals("LILA-TWIN-RESIDUES-v1")||!in.readUTF().equals(START.toString())||in.readInt()!=LIMIT||in.readInt()!=664579)
+                throw new java.io.IOException("Silo metadata mismatch");
+            int[] p=new int[664579],r=new int[p.length];
+            for(int i=0;i<p.length;i++){
+                p[i]=in.readInt();r[i]=in.readInt();
+                if(p[i]<2||p[i]>LIMIT||(i>0&&p[i]<=p[i-1])||r[i]<0||r[i]>=p[i])throw new java.io.IOException("Invalid Silo entry");
+            }
+            if(in.available()!=0)throw new java.io.IOException("Trailing Silo data");
+            primes=p;residues=r;
+        }
+    }
+    static void initSilo()throws Exception{
+        if(Files.exists(SILO)){loadSilo(SILO);System.out.println("Silo loaded: "+SILO);return;}
+        primes=LilaTwinTiefenExpedition.primes(LIMIT);residues=new int[primes.length];
+        for(int i=0;i<primes.length;i++)residues[i]=START.mod(BigInteger.valueOf(primes[i])).intValueExact();
+        saveSilo(SILO);loadSilo(SILO);System.out.println("Silo created: "+SILO);
+    }
+    static void testSilo()throws Exception{
+        check(Arrays.equals(primes,LilaTwinTiefenExpedition.primes(LIMIT)));
+        for(int i=0;i<primes.length;i++)check(residues[i]==START.mod(BigInteger.valueOf(primes[i])).intValueExact());
+        Path tmp=Files.createTempFile(SILO.getParent(),"silo-test-",".tmp");
+        try{
+            byte[] data=Files.readAllBytes(SILO);data[data.length/2]^=1;Files.write(tmp,data);
+            boolean rejected=false;try{loadSilo(tmp);}catch(java.io.IOException expected){rejected=true;}
+            check(rejected);
+        }finally{Files.deleteIfExists(tmp);}
+        System.out.println("Silo full reference and corruption checks PASS");
+    }
     static void test(){
         check(primes.length==664579);
         for(int index:new int[]{0,1,999}){
@@ -77,11 +132,10 @@ public final class LilaTwinExpedition2000 {
         try(var channel=FileChannel.open(DIR.resolve("run.lock"),StandardOpenOption.CREATE,StandardOpenOption.WRITE);
             var lock=channel.tryLock()){
             if(lock==null)throw new IllegalStateException("Expedition already running");
-            atomic(DIR.resolve("Status.txt"),"RUNNING\n");
-            primes=LilaTwinTiefenExpedition.primes(LIMIT);residues=new int[primes.length];
-            for(int i=0;i<primes.length;i++)residues[i]=START.mod(BigInteger.valueOf(primes[i])).intValueExact();
+            initSilo();
             test();
-            if(args.length==1&&args[0].equals("--test")){System.out.println("TEST PASS");return;}
+            if(args.length==1&&args[0].equals("--test")){testSilo();System.out.println("TEST PASS");return;}
+            atomic(DIR.resolve("Status.txt"),"RUNNING\n");
             atomic(DIR.resolve("Bericht.txt"),"Start 10^1999; 1000 windows of 100000 left endpoints; 17 workers; primes <=10000000; certainty 128; probable primes only. Completed windows are atomic CSV files with completion footer. Right endpoint may exceed window. Java "+Runtime.version()+"\n");
             try(var pool=Executors.newFixedThreadPool(WORKERS)){
                 var tasks=new ArrayList<Future<?>>();
