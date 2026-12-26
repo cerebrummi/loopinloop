@@ -1,0 +1,1 @@
+SCAN COMPLETE - probable pair only. Left = 10^2000 - 2295191, right = 10^2000 - 2295189. Java 26.0.1+8-34
